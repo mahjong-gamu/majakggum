@@ -36,6 +36,33 @@ const tablePlayer = z.object({
   hand: z.string().optional(), // 손패 (상대 것) — 안 쓰면 뒷면으로 표시. 내 손패는 moment.hand 에
 });
 
+// 주요 국면 한 개의 형식 (moment 하나, 또는 moments 목록의 한 칸)
+const momentSchema = z.object({
+  id: z.string().optional(), // 국면 주소 이름 (예: e1-2, s1h1-10) — 없으면 국·본장·순목으로 만듦
+  main: z.boolean().default(false), // true = 대표 국면 (글을 열면 먼저 보이고, 홈·목록 카드도 이 국면 기준)
+  kyoku: z.string(), // 국 (예: 남4)
+  honba: z.number().int().default(0), // 본장
+  kyotaku: z.number().int().default(0), // 공탁 (리치봉 수)
+  turn: z.number().int().optional(), // 순목
+  title: z.string(), // 국면 제목 (예: 리치 판단)
+  situation: z.string().optional(), // 한 줄 상황 설명
+  dora: z.string().default(''), // 도라 표시패 (여러 장이면 이어서: 4m7p)
+  callFrom: seatName.optional(), // (선택) 울기 판단일 때 울 대상 패를 버린 자리 — 그 자리 river 맨 끝 패에 빨간 테두리
+  // 자리별 점수·버림패·후로 (동1국 기준 자리로)
+  players: z
+    .object({ 동가: tablePlayer.optional(), 남가: tablePlayer.optional(), 서가: tablePlayer.optional(), 북가: tablePlayer.optional() })
+    .default({}),
+  hand: z.string(), // 내 손패
+  draw: z.string().optional(), // 쯔모패
+  candidates: z
+    .array(z.object({ action: z.string(), prob: z.number(), pick: z.enum(['ai', 'me', 'both', 'other']).default('other') }))
+    .default([]),
+  why: z.string().optional(), // 대국 중 내 판단
+  mortalWhy: z.string().optional(), // Mortal의 선택 이유 추정
+  after: z.string().optional(), // 그 뒤 결과 한 줄
+  quiz: z.boolean().default(false), // 나중에 만들 「나라면 뭘 버릴까?」 퀴즈용 표시 (화면에는 안 보임)
+});
+
 const reviews = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/reviews' }),
   schema: z.object({
@@ -74,30 +101,10 @@ const reviews = defineCollection({
         }),
       )
       .default([]),
-    // 주요 국면 — 글 하나에 하나
-    moment: z
-      .object({
-        kyoku: z.string(), // 국 (예: 남4)
-        honba: z.number().int().default(0), // 본장
-        kyotaku: z.number().int().default(0), // 공탁 (리치봉 수)
-        turn: z.number().int().optional(), // 순목
-        title: z.string(), // 국면 제목 (예: 리치 판단)
-        situation: z.string().optional(), // 한 줄 상황 설명
-        dora: z.string().default(''), // 도라 표시패 (여러 장이면 이어서: 4m7p)
-        callFrom: seatName.optional(), // (선택) 울기 판단일 때 울 대상 패를 버린 자리 — 그 자리 river 맨 끝 패에 빨간 테두리
-        // 자리별 점수·버림패·후로 (동1국 기준 자리로)
-        players: z
-          .object({ 동가: tablePlayer.optional(), 남가: tablePlayer.optional(), 서가: tablePlayer.optional(), 북가: tablePlayer.optional() })
-          .default({}),
-        hand: z.string(), // 내 손패
-        draw: z.string().optional(), // 쯔모패
-        candidates: z
-          .array(z.object({ action: z.string(), prob: z.number(), pick: z.enum(['ai', 'me', 'both', 'other']).default('other') }))
-          .default([]),
-        why: z.string().optional(), // 대국 중 내 판단
-        mortalWhy: z.string().optional(), // Mortal의 선택 이유 추정
-      })
-      .optional(),
+    // 주요 국면 — 하나면 moment, 여럿이면 moments (최대 5개, 대국 진행 순)
+    moment: momentSchema.optional(),
+    moments: z.array(momentSchema).min(1).max(5).optional(),
+    tags: z.array(z.string()).default([]), // 글 태그 (예: ["타패 선택", "울기 판단"])
   }),
 });
 

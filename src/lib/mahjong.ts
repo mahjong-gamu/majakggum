@@ -43,3 +43,35 @@ export const withMe = (seat: string | undefined, me: string) => (seat === me ? `
 export function formatScore(v: string | number) {
   return typeof v === 'number' ? v.toLocaleString('en-US') : v;
 }
+
+// 국면 이름: "동1국 0본장 2순" (본장이 0이어도 항상 적고, 순목이 없으면 순은 뺌)
+export function momentLabel(mo: { kyoku: string; honba?: number; turn?: number }) {
+  return `${kyokuLabel(mo.kyoku, mo.honba ?? 0)}${mo.turn ? ` ${mo.turn}순` : ''}`;
+}
+
+// 국면 주소 이름 — 작성기와 같은 규칙: 동/남/서/북 → e/s/w/n, 국 번호, 본장이 있으면 h본장, 순목이 있으면 -순목
+// 예: 남1국 1본장 10순 → s1h1-10
+const WIND_ID: Record<string, string> = { 동: 'e', 남: 's', 서: 'w', 북: 'n' };
+export function momentBaseId(mo: { kyoku: string; honba?: number; turn?: number }) {
+  const { wind, num } = parseKyoku(mo.kyoku);
+  return `${WIND_ID[wind] ?? 'k'}${num}${mo.honba ? `h${mo.honba}` : ''}${mo.turn ? `-${mo.turn}` : ''}`;
+}
+
+// 글의 주요 국면 목록: moments 가 있으면 그것, 아니면 moment 하나. id 가 없으면 만들고, 겹치면 뒤에 x2, x3
+export function momentsOf(data: any): any[] {
+  const list: any[] = data?.moments ?? (data?.moment ? [data.moment] : []);
+  const used = new Set<string>();
+  return list.map((mo) => {
+    const base = mo.id || momentBaseId(mo);
+    let id = base;
+    for (let n = 2; used.has(id); n++) id = `${base}x${n}`;
+    used.add(id);
+    return { ...mo, id };
+  });
+}
+
+// 대표 국면: main: true 인 국면, 없으면 첫 번째
+export function mainMoment(data: any): any | undefined {
+  const list = momentsOf(data);
+  return list.find((mo) => mo.main) ?? list[0];
+}

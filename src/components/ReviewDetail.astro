@@ -1,6 +1,6 @@
 ---
 import MahjongTable from './MahjongTable.astro';
-import { kyokuLabel, withMe } from '../lib/mahjong';
+import { kyokuLabel, withMe, momentsOf, mainMoment, momentLabel, parseKyoku } from '../lib/mahjong';
 
 interface Props {
   data: any;
@@ -14,7 +14,16 @@ const metrics = [
   { label: '악수율', value: m.bad, warn: true },
   { label: '빅코치 판단', value: m.coach, text: true },
 ].filter((x) => x.value);
-const mo = data.moment;
+// 주요 국면: 하나면 지금 화면 그대로, 여럿이면 번호 카드 줄로 넘겨 봅니다
+const moments = momentsOf(data);
+const multi = moments.length > 1;
+const mainId = mainMoment(data)?.id;
+// 국별 흐름의 한 줄(국·본장)에 해당하는 첫 국면
+const sameKyoku = (a: any, b: any) => {
+  const x = parseKyoku(a.kyoku), y = parseKyoku(b.kyoku);
+  return x.wind === y.wind && x.num === y.num && (a.honba ?? 0) === (b.honba ?? 0);
+};
+const momentFor = (r: any) => (r.key ? moments.find((mo) => sameKyoku(mo, r)) : undefined);
 
 // 점수·포인트 앞의 +/- 로 색을 정합니다
 const sign = (v?: string) => (!v ? '' : /^\s*\+/.test(v) ? 'up' : /^\s*[-−]/.test(v) ? 'down' : '');
@@ -91,7 +100,9 @@ const color = (pick: string) => (pick === 'ai' || pick === 'both' ? 'var(--green
             <span class="round__text">
               {roundText(r)}
               {r.note && <span class="round__note">{r.note}</span>}
-              {r.key && <span class="round__key">주요 국면</span>}
+              {r.key && (momentFor(r)
+                ? <a class="round__key" href={`#${momentFor(r).id}`} data-moment-link={momentFor(r).id}>주요 국면</a>
+                : <span class="round__key">주요 국면</span>)}
             </span>
             <span class:list={['digits round__delta', sign(r.delta)]}>{r.delta}</span>
           </li>
@@ -100,39 +111,58 @@ const color = (pick: string) => (pick === 'ai' || pick === 'both' ? 'var(--green
     </section>
   )}
 
-  {mo && (
-    <section class="sec" aria-labelledby="key-title">
-      <h2 id="key-title" class="serif h2">주요 국면</h2>
-      <div class="panel moment">
-        <div class="moment__head">
-          <h3 class="moment__title">{kyokuLabel(mo.kyoku, mo.honba)}{mo.turn && ` ${mo.turn}순`} · {mo.title}</h3>
-          {mo.situation && <p class="moment__sit">{mo.situation}</p>}
-        </div>
-        <MahjongTable moment={mo} myseat={data.myseat} />
-        {mo.candidates.length > 0 && (
-          <div class="stack">
-            <h4 class="h-small">Mortal 판단</h4>
-            {mo.candidates.map((c: any) => (
-              <div class="cand">
-                <span class="cand__name">{c.action}{pickTag(c.pick) && <span class:list={['cand__tag', `cand__tag--${c.pick}`]}>({pickTag(c.pick)})</span>}</span>
-                <div class="bar"><div style={`width:${Math.max(0, Math.min(100, c.prob))}%;background:${color(c.pick)}`}></div></div>
-                <span class="digits cand__p">{c.prob}%</span>
-              </div>
-            ))}
-            <div class="legend">
-              <span><i style="background:var(--green)"></i>Mortal 1순위</span>
-              <span><i style="background:var(--me)"></i>마작껌의 선택</span>
-              <span><i style="background:var(--other)"></i>그 외</span>
-            </div>
-          </div>
-        )}
-        {(mo.why || mo.mortalWhy) && (
-          <div class="notes">
-            {mo.why && <div class="note note--me"><h4>대국 중 내 판단</h4><p>{mo.why}</p></div>}
-            {mo.mortalWhy && <div class="note note--ai"><h4>Mortal의 선택 이유 추정</h4><p>{mo.mortalWhy}</p></div>}
-          </div>
-        )}
+  {moments.length > 0 && (
+    <section class="sec" aria-labelledby="key-title" data-moments={multi ? '' : undefined} data-main={mainId}>
+      <div class="key-head">
+        <h2 id="key-title" class="serif h2">주요 국면</h2>
+        {multi && <span class="key-count">{moments.length}개</span>}
       </div>
+      {multi && (
+        <div class="mtabs" role="group" aria-label="국면 고르기" hidden>
+          {moments.map((mo: any, i: number) => (
+            <button type="button" class="mtab" data-target={mo.id} aria-pressed={mo.id === mainId ? 'true' : 'false'} aria-controls={mo.id}>
+              <span class="mtab__n digits">{i + 1}</span>
+              <span class="mtab__text"><b>{momentLabel(mo)}</b><small>{mo.title}</small></span>
+            </button>
+          ))}
+        </div>
+      )}
+      {moments.map((mo: any, i: number) => (
+        <div class="panel moment" id={mo.id} data-moment={mo.id}>
+          <div class="moment__head">
+            <h3 class="moment__title">{momentLabel(mo)} · {mo.title}</h3>
+            {mo.situation && <p class="moment__sit">{mo.situation}</p>}
+          </div>
+          <MahjongTable moment={mo} myseat={data.myseat} />
+          {mo.candidates.length > 0 && (
+            <div class="stack">
+              <h4 class="h-small">Mortal 판단</h4>
+              {mo.candidates.map((c: any) => (
+                <div class="cand">
+                  <span class="cand__name">{c.action}{pickTag(c.pick) && <span class:list={['cand__tag', `cand__tag--${c.pick}`]}>({pickTag(c.pick)})</span>}</span>
+                  <div class="bar"><div style={`width:${Math.max(0, Math.min(100, c.prob))}%;background:${color(c.pick)}`}></div></div>
+                  <span class="digits cand__p">{c.prob}%</span>
+                </div>
+              ))}
+              <div class="legend">
+                <span><i style="background:var(--green)"></i>Mortal 1순위</span>
+                <span><i style="background:var(--me)"></i>마작껌의 선택</span>
+                <span><i style="background:var(--other)"></i>그 외</span>
+              </div>
+            </div>
+          )}
+          {(mo.why || mo.mortalWhy) && (
+            <div class="notes">
+              {mo.why && <div class="note note--me"><h4>대국 중 내 판단</h4><p>{mo.why}</p></div>}
+              {mo.mortalWhy && <div class="note note--ai"><h4>Mortal의 선택 이유 추정</h4><p>{mo.mortalWhy}</p></div>}
+            </div>
+          )}
+          {mo.after && <p class="after"><b>그 뒤</b> · {mo.after}</p>}
+          {multi && i < moments.length - 1 && (
+            <button type="button" class="next" data-target={moments[i + 1].id} hidden>다음 국면 ›</button>
+          )}
+        </div>
+      ))}
     </section>
   )}
 </div>
@@ -185,6 +215,32 @@ const color = (pick: string) => (pick === 'ai' || pick === 'both' ? 'var(--green
   .round__delta.down { color: var(--red); }
 
   /* 주요 국면 */
+  .key-head { display: flex; align-items: baseline; gap: 10px; }
+  .key-count { font-size: 14px; color: var(--muted); }
+  a.round__key { text-decoration: none; }
+  a.round__key:hover { text-decoration: underline; }
+  /* 여러 국면: 번호 카드 줄 (PC는 한 줄에 균등, 휴대폰은 옆으로 밀기) */
+  .mtabs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(150px, 1fr); gap: 8px; overflow-x: auto; scrollbar-width: thin; padding-bottom: 2px; }
+  .mtabs[hidden] { display: none; }
+  .mtab { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 8px 12px; border-radius: var(--r-md); border: 1px solid var(--line); background: #fff; color: var(--ink); font: inherit; text-align: left; cursor: pointer; transition: background 0.15s ease, border-color 0.15s ease; }
+  .mtab:hover { border-color: var(--felt); }
+  .mtab:focus-visible { outline: 2px solid var(--felt); outline-offset: 2px; }
+  .mtab__n { flex: none; width: 26px; height: 26px; border-radius: 99px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; background: var(--mint); color: var(--felt); }
+  .mtab__text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .mtab__text b { font-size: 14px; white-space: nowrap; }
+  .mtab__text small { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mtab[aria-pressed='true'] { background: var(--felt); border-color: var(--felt); color: #fff; }
+  .mtab[aria-pressed='true'] .mtab__n { background: #fff; color: var(--felt); }
+  .mtab[aria-pressed='true'] small { color: rgba(255, 255, 255, 0.78); }
+  .moment[hidden] { display: none; }
+  /* 위에 붙는 머리 메뉴(72px)에 가리지 않게 */
+  .sec[data-main], .moment { scroll-margin-top: 88px; }
+  @media (max-width: 640px) { .sec[data-main], .moment { scroll-margin-top: 128px; } }
+  .after { margin: 0; font-size: 14px; line-height: 1.7; color: var(--ink-2); background: var(--paper-2); border-radius: var(--r-sm); padding: 9px 14px; }
+  .after b { font-weight: 700; }
+  .next { align-self: flex-end; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line); background: #fff; color: var(--felt); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+  .next:hover { border-color: var(--felt); }
+  .next[hidden] { display: none; }
   .moment { border-radius: var(--r-lg); padding: clamp(12px, 2.4vw, 22px); display: flex; flex-direction: column; gap: 20px; }
   .moment__head { display: flex; flex-direction: column; gap: 4px; }
   .moment__title { margin: 0; font-family: var(--display); font-size: 19px; letter-spacing: -0.02em; }
@@ -225,3 +281,63 @@ const color = (pick: string) => (pick === 'ai' || pick === 'both' ? 'var(--green
     .cand__p { grid-area: p; }
   }
 </style>
+
+<script>
+  // 여러 국면: 보이는 국면 하나만 남기고, 번호 카드·「다음 국면」·국별 흐름 링크로 넘겨 봅니다.
+  // 스크립트가 꺼져 있으면 모든 국면이 차례로 보입니다.
+  document.querySelectorAll<HTMLElement>('[data-moments]').forEach((root) => {
+    const panels = [...root.querySelectorAll<HTMLElement>('[data-moment]')];
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('.mtab')];
+    const bar = root.querySelector<HTMLElement>('.mtabs');
+    const has = (id: string) => panels.some((p) => p.id === id);
+    const show = (id: string, smooth = true) => {
+      panels.forEach((p) => (p.hidden = p.id !== id));
+      tabs.forEach((t) => {
+        const on = t.dataset.target === id;
+        t.setAttribute('aria-pressed', String(on));
+        // 카드 줄이 옆으로 밀리는 폭이면 고른 카드가 보이게
+        if (on && bar && bar.scrollWidth > bar.clientWidth) {
+          bar.scrollTo({ left: t.offsetLeft - bar.offsetLeft - 8, behavior: smooth ? 'smooth' : 'auto' });
+        }
+      });
+    };
+    // 위에 붙는 머리 메뉴 높이만큼 띄워서 스크롤 (PC 72px, 휴대폰 112px)
+    const go = (el: HTMLElement | null, smooth = true) => {
+      if (!el) return;
+      const head = document.querySelector('header')?.offsetHeight ?? 0;
+      window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - head - 16, behavior: smooth ? 'smooth' : 'auto' });
+    };
+    const pick = (id: string, scroll: false | 'section' | 'panel') => {
+      if (!has(id)) return;
+      show(id);
+      history.replaceState(null, '', '#' + id);
+      if (scroll === 'section') go(root);
+      if (scroll === 'panel') go(document.getElementById(id));
+    };
+
+    if (bar) bar.hidden = false;
+    root.querySelectorAll<HTMLElement>('.next').forEach((b) => (b.hidden = false));
+    const fromHash = decodeURIComponent(location.hash.slice(1));
+    if (has(fromHash)) {
+      show(fromHash, false);
+      go(document.getElementById(fromHash), false);
+    } else {
+      show(root.dataset.main || panels[0]?.id || '', false);
+    }
+
+    tabs.forEach((t) => t.addEventListener('click', () => pick(t.dataset.target || '', false)));
+    root.querySelectorAll<HTMLElement>('.next').forEach((b) => b.addEventListener('click', () => pick(b.dataset.target || '', 'section')));
+    document.querySelectorAll<HTMLAnchorElement>('[data-moment-link]').forEach((el) =>
+      el.addEventListener('click', (e) => {
+        const id = el.dataset.momentLink || '';
+        if (!has(id)) return;
+        e.preventDefault();
+        pick(id, 'section');
+      }),
+    );
+    window.addEventListener('hashchange', () => {
+      const id = decodeURIComponent(location.hash.slice(1));
+      if (has(id)) pick(id, 'panel');
+    });
+  });
+</script>

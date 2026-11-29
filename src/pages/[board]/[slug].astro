@@ -42,6 +42,11 @@ const hasBody = Boolean(entry.body && entry.body.trim());
         <span class="date">{formatDate(d.date)}{d.meta && ` · ${d.meta}`}</span>
       </div>
       <h1 class="display">{d.title}</h1>
+      {d.tags?.length > 0 && (
+        <ul class="tags" aria-label="태그">
+          {d.tags.map((t: string) => <li class="tag">{t}</li>)}
+        </ul>
+      )}
       <p class="excerpt">{d.excerpt}</p>
       {(d.source || d.place) && (
         <div class="extra">
@@ -113,6 +118,8 @@ const hasBody = Boolean(entry.body && entry.body.trim());
   .meta .chip { font-size: 13px; padding: 5px 12px; }
   .meta .date { font-size: 13px; }
   h1 { margin: 0; font-size: clamp(30px, 4.4vw, 48px); line-height: 1.25; letter-spacing: -0.035em; font-weight: 800; }
+  .tags { list-style: none; margin: -4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag { font-size: 13px; font-weight: 600; padding: 4px 11px; border-radius: 999px; background: var(--mint); color: var(--felt); }
   .excerpt { margin: 0; font-size: 17px; line-height: 1.75; color: var(--muted); }
   .extra { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 14px; color: var(--muted); }
   .cover { width: 100%; max-width: 960px; max-height: 520px; object-fit: cover; border-radius: var(--r-lg); }

@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import PostCard from '../components/PostCard.astro';
 import Tiles from '../components/Tiles.astro';
 import { BOARDS } from '../lib/boards';
-import { kyokuLabel } from '../lib/mahjong';
+import { mainMoment, momentLabel, momentsOf } from '../lib/mahjong';
 import { getAllPosts, getBoardPosts, postUrl } from '../lib/posts';
 
 const all = await getAllPosts();
@@ -13,7 +13,8 @@ const counts = Object.fromEntries(await Promise.all(BOARDS.map(async (b) => [b.k
 // 첫 화면 매트 위에는 가장 최근 패보 복기 글의 주요 국면을 올립니다.
 const reviews = await getBoardPosts('reviews');
 const featured = reviews[0]?.entry;
-const moment = featured?.data.moment;
+const moment = featured ? mainMoment(featured.data) : undefined;
+const moreMoments = featured ? momentsOf(featured.data).length - 1 : 0;
 const aiPick = moment?.candidates.find((c: any) => c.pick === 'ai' || c.pick === 'both');
 const myPick = moment?.candidates.find((c: any) => c.pick === 'me' || c.pick === 'both');
 
@@ -43,7 +44,7 @@ const steps = [
         {featured && moment && (
           <a class="table" href={postUrl('reviews', featured.id)} aria-label={`최근 복기: ${featured.data.title}`}>
             <div class="table__meta">
-              <span class="digits">{kyokuLabel(moment.kyoku, moment.honba)}{moment.turn && ` ${moment.turn}순`} · {moment.title}</span>
+              <span class="digits">{momentLabel(moment)} · {moment.title}{moreMoments > 0 && <small class="table__more-m"> 외 {moreMoments}국면</small>}</span>
               <span class="table__sub">{featured.data.meta}</span>
             </div>
             <div class="table__hand">
@@ -136,6 +137,7 @@ const steps = [
   .table:active { transform: scale(0.98); box-shadow: 0 0 6px rgba(0, 0, 0, 0.24), 0 8px 12px rgba(0, 0, 0, 0); }
   .table__meta { display: flex; flex-direction: column; gap: 2px; }
   .table__meta .digits { font-size: 16px; font-weight: 700; color: #fff; }
+  .table__more-m { font-size: 13px; font-weight: 500; color: var(--felt-muted); }
   .table__sub { font-size: 13px; color: var(--felt-muted); }
   .table__hand { padding-top: 8px; }
   .table__hand :global(.tile) { filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.35)); }
