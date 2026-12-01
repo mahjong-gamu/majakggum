@@ -12,7 +12,7 @@ interface Props {
 const { tiles = '', draw, melds = [], size = 'lg', label } = Astro.props;
 const list = parseTiles(tiles);
 const drawList = draw ? parseTiles(draw) : [];
-const meldList = melds.map((m) => {
+const meldList = [...melds].reverse().map((m) => {
   const md = typeof m === 'string' ? { tiles: m } : m;
   const ts = parseTiles(md.tiles);
   return ts.map((t, i) => ({
