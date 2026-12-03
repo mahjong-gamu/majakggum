@@ -24,7 +24,7 @@ export const GET: APIRoute = async ({ site }) => {
   <channel>
     <title>마작치는 마작껌</title>
     <link>${home}</link>
-    <description>작혼 패보를 Mortal과 함께 다시 보는 마작 블로그. 패보 복기, 마작 공부, 마장 탐방, 마작 뉴스.</description>
+    <description>작혼 대국을 AI와 함께 다시 보는 마작 블로그. 패보 복기, 마작 공부, 마장 탐방, 마작 뉴스.</description>
     <language>ko</language>
     <atom:link href="${new URL('/rss.xml', site).href}" rel="self" type="application/rss+xml" />
 ${items.join('\n')}

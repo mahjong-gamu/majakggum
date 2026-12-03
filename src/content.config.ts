@@ -62,7 +62,7 @@ const momentSchema = z.object({
   after: z.string().optional(), // 그 뒤 결과 한 줄
   grade: z.enum(['AI 일치', '기타 불일치', '부정확', '실수', '대실수']).optional(), // 고쿠잔 수 평가 (고쿠잔 한국어 화면의 공식 이름)
   rank: z.string().optional(), // 내 선택이 AI 후보 중 몇 번째인지 (예: "4/12" = 12개 중 4번째)
-  quiz: z.boolean().default(false), // 나중에 만들 「나라면 뭘 버릴까?」 퀴즈용 표시 (화면에는 안 보임)
+  quiz: z.boolean().default(false), // 메인 화면 「나라면 뭘 버릴까?」(오늘의 한 문제)에 나오는 국면
 });
 
 const reviews = defineCollection({

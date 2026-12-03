@@ -1,0 +1,184 @@
+---
+// 메인 화면 「오늘의 한 문제」: 복기 글에서 quiz: true 인 국면을 모아 한국 날짜 기준으로 하루 하나 보여 줍니다.
+import Tiles from './Tiles.astro';
+import { momentLabel } from '../lib/mahjong';
+import { postUrl } from '../lib/posts';
+import { parseTiles } from '../lib/tiles.mjs';
+import { todayIndex } from '../lib/today';
+
+interface Props { items: { entry: any; moment: any }[] }
+const { items } = Astro.props;
+
+// 머리말의 dora 는 표시패라서 실제 도라(다음 패)로 바꿔 적습니다
+const doraName = (code: string) => {
+  const [d, s] = [Number(code[0]) || 5, code[1]];
+  const next = s !== 'z' ? (d % 9) + 1 : d <= 4 ? (d % 4) + 1 : d === 7 ? 5 : d + 1;
+  return parseTiles(`${next}${s}`)[0].name;
+};
+const short = (action: string) => action.replace(/ 버림$/, '');
+const withObj = (w: string) => {
+  const c = w.charCodeAt(w.length - 1) - 0xac00;
+  return `${w}${c >= 0 && c <= 11171 && c % 28 ? '을' : '를'}`;
+};
+const firstSentence = (s?: string) => (s ?? '').trim().match(/^.*?[.!?](?=\s|$)|^.*$/m)?.[0].trim() ?? '';
+
+const quizzes = items.map(({ entry, moment: m }) => {
+  const d = entry.data;
+  const melds = m.players?.[d.myseat]?.melds ?? [];
+  const cands = [...m.candidates]
+    .sort((a: any, b: any) => b.prob - a.prob)
+    .map((c: any) => ({ name: short(c.action), p: c.prob, ai: c.pick === 'ai' || c.pick === 'both', me: c.pick === 'me' || c.pick === 'both' }));
+  const top = cands.find((c) => c.ai) ?? cands[0];
+  const called = m.callFrom && parseTiles(m.players?.[m.callFrom]?.river ?? '').at(-1);
+  const dora = parseTiles(m.dora).map((t: any) => doraName(t.code)).join('·');
+  return {
+    url: `${postUrl('reviews', entry.id)}#${m.id}`,
+    info: [momentLabel(m), m.situation, dora && `도라 ${dora}`].filter(Boolean).join(' · '),
+    hint: called
+      ? `${m.callFrom}가 ${withObj(called.name)} 버렸습니다. 어떻게 할지 골라 보세요.`
+      : melds.length
+        ? '손패 옆에 한 칸 띄워 올린 패가 쯔모패입니다. 버릴 패를 골라 보세요.'
+        : '한 칸 띄운 맨 오른쪽 패가 쯔모패입니다. 버릴 패를 골라 보세요.',
+    choices: [...cands.filter((c) => c.name !== '그 외').slice(0, 3).map((c) => c.name), '다른 패'],
+    cands,
+    aiPick: withObj(top.name),
+    why: firstSentence(m.why),
+    aiWhy: firstSentence(m.mortalWhy),
+    hand: { tiles: m.hand, draw: m.draw, melds },
+  };
+});
+const start = todayIndex(quizzes.length);
+const q = quizzes[start];
+const json = JSON.stringify(quizzes.map(({ hand, ...rest }) => rest)).replace(/</g, '\\u003c');
+---
+<section class="quiz" data-quiz data-start={start} aria-labelledby="quiz-title">
+  <div class="quiz__head">
+    <h2 id="quiz-title">나라면 뭘 버릴까?</h2>
+    <p class="digits" data-q="info">{q.info}</p>
+  </div>
+  <div class="quiz__hand" data-q="hand"><Tiles tiles={q.hand.tiles} draw={q.hand.draw} melds={q.hand.melds} size="lg" /></div>
+  <p class="quiz__hint" data-q="hint">{q.hint}</p>
+  <div class="quiz__choices" data-q="choices" role="group" aria-label="고를 패">
+    {q.choices.map((c) => <button type="button" aria-pressed="false">{c}</button>)}
+  </div>
+  <div class="quiz__result" data-q="result" aria-live="polite" hidden></div>
+  {quizzes.map((x) => <template data-hand><Tiles tiles={x.hand.tiles} draw={x.hand.draw} melds={x.hand.melds} size="lg" /></template>)}
+  <script type="application/json" data-q="json" set:html={json} />
+</section>
+
+<script>
+  import { todayIndex } from '../lib/today';
+
+  type Cand = { name: string; p: number; ai: boolean; me: boolean };
+  type Quiz = { url: string; info: string; hint: string; choices: string[]; cands: Cand[]; aiPick: string; why: string; aiWhy: string };
+
+  const root = document.querySelector<HTMLElement>('[data-quiz]');
+  if (root) {
+    const part = (name: string) => root.querySelector<HTMLElement>(`[data-q="${name}"]`)!;
+    const list: Quiz[] = JSON.parse(part('json').textContent!);
+    const index = todayIndex(list.length);
+    const q = list[index];
+    const choices = part('choices');
+    const result = part('result');
+    const el = (tag: string, cls = '', text = '') => {
+      const n = document.createElement(tag);
+      if (cls) n.className = cls;
+      if (text) n.textContent = text;
+      return n;
+    };
+
+    // 빌드한 날과 오늘의 문제가 다르면 바꿔 끼웁니다
+    if (index !== Number(root.dataset.start)) {
+      part('info').textContent = q.info;
+      part('hint').textContent = q.hint;
+      part('hand').replaceChildren(root.querySelectorAll<HTMLTemplateElement>('template[data-hand]')[index].content.cloneNode(true));
+      choices.replaceChildren(...q.choices.map((c) => {
+        const b = el('button', '', c) as HTMLButtonElement;
+        b.type = 'button';
+        b.setAttribute('aria-pressed', 'false');
+        return b;
+      }));
+    }
+
+    const press = (picked?: Element) =>
+      choices.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === picked)));
+
+    const answer = (button: HTMLButtonElement) => {
+      press(button);
+      const name = button.textContent!;
+      const mine = q.cands.find((c) => c.name === (name === '다른 패' ? '그 외' : name));
+      const right = Boolean(mine?.ai);
+      const verdict = right ? '정답! AI와 같은 선택입니다.' : `${mine?.me ? '마작껌과 같은 선택이에요. ' : ''}AI는 ${q.aiPick} 골랐습니다.`;
+
+      const bars = q.cands.map((c) => {
+        const row = el('div', 'quiz__row');
+        const bar = el('span', 'quiz__bar');
+        const fill = el('i');
+        fill.style.width = `${Math.max(c.p, 1)}%`;
+        fill.style.background = c.ai ? 'var(--accent)' : c.me ? 'var(--me)' : 'var(--other)';
+        bar.append(fill);
+        const tags = [c.ai && 'AI 1순위', c.me && '마작껌의 선택', c === mine && '내 답'].filter(Boolean).join(' · ');
+        row.append(el('b', '', c.name), bar, el('span', 'digits quiz__p', `${c.p}%`), el('span', 'quiz__tag', tags));
+        return row;
+      });
+      const why = [['마작껌', q.why], ['AI(추정)', q.aiWhy]].filter(([, t]) => t).map(([who, t]) => {
+        const p = el('p', 'quiz__why');
+        p.append(el('b', '', who), ` ${t}`);
+        return p;
+      });
+      const foot = el('div', 'quiz__foot');
+      const link = el('a', '', '이 국면 복기 읽기 →') as HTMLAnchorElement;
+      link.href = q.url;
+      const again = el('button', '', '다시 풀기') as HTMLButtonElement;
+      again.type = 'button';
+      again.addEventListener('click', () => {
+        press();
+        result.hidden = true;
+        choices.querySelector('button')?.focus();
+      });
+      foot.append(link, again);
+      result.replaceChildren(el('strong', right ? 'quiz__ok' : 'quiz__no', verdict), ...bars, ...why, foot);
+      result.hidden = false;
+    };
+    choices.addEventListener('click', (e) => {
+      const b = (e.target as Element).closest('button');
+      if (b) answer(b);
+    });
+  }
+</script>
+
+<!-- 답 칸은 브라우저에서 만들어지므로 전역 스타일로 둡니다 -->
+<style is:global>
+  .quiz { display: flex; flex-direction: column; gap: 16px; min-width: 0; padding: 28px; background: var(--card); color: var(--ink); border-radius: var(--r-lg); box-shadow: var(--shadow); }
+  .quiz p { margin: 0; }
+  .quiz__head { display: flex; flex-direction: column; gap: 4px; }
+  .quiz__head h2 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+  .quiz__head p, .quiz__hint { font-size: 14px; color: var(--muted); }
+  .quiz__hand { padding-top: 8px; }
+  .quiz__choices { display: flex; flex-wrap: wrap; gap: 10px; }
+  .quiz__choices button { min-height: 44px; padding: 0 20px; border-radius: 50px; border: 1.5px solid var(--line-2); background: #fff; color: var(--ink); font-size: 15px; font-weight: 700; cursor: pointer; transition: all 0.2s ease; }
+  .quiz__choices button:hover { border-color: var(--accent); }
+  .quiz__choices button:active { transform: scale(0.95); }
+  .quiz__choices button[aria-pressed='true'] { background: var(--brand); border-color: var(--brand); color: #fff; }
+  .quiz__result { display: flex; flex-direction: column; gap: 10px; padding: 18px; border-radius: var(--r-sm); background: var(--paper); }
+  .quiz__result[hidden] { display: none; }
+  .quiz__ok { color: var(--brand); }
+  .quiz__no { color: var(--point); }
+  .quiz__row { display: grid; grid-template-columns: 64px minmax(0, 1fr) 52px 128px; gap: 10px; align-items: center; font-size: 14px; }
+  .quiz__bar { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
+  .quiz__bar i { display: block; height: 100%; border-radius: 4px; }
+  .quiz__p { text-align: right; font-weight: 600; }
+  .quiz__tag { font-size: 12px; color: var(--muted); }
+  .quiz__why { font-size: 14px; line-height: 1.65; color: var(--ink-2); }
+  .quiz__foot { display: flex; flex-wrap: wrap; gap: 0 20px; font-size: 14px; font-weight: 700; }
+  .quiz__foot a, .quiz__foot button { display: inline-flex; align-items: center; min-height: 44px; }
+  .quiz__foot a { text-decoration: none; }
+  .quiz__foot button { padding: 0; border: 0; background: none; color: var(--muted); cursor: pointer; }
+  @media (max-width: 640px) {
+    .quiz { padding: 20px 16px; }
+    .quiz__result { padding: 14px; }
+    .quiz__row { grid-template-columns: 56px minmax(0, 1fr) 48px; row-gap: 2px; }
+    .quiz__tag { grid-column: 2 / -1; }
+    .quiz__tag:empty { display: none; }
+  }
+</style>

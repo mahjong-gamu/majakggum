@@ -1,0 +1,75 @@
+---
+// 메인 화면 「오늘의 용어」: 용어 사전에서 한국 날짜 기준으로 하루 하나
+import { GLOSSARY, glossaryUrl, loadGlossary } from '../lib/glossary';
+import { getBoard } from '../lib/boards';
+import { tilesHtml } from '../lib/tile-html';
+import { todayIndex } from '../lib/today';
+
+const { entries } = await loadGlossary();
+const terms = entries.map((e) => ({
+  url: glossaryUrl(e.id),
+  term: e.term,
+  sub: [e.ja, e.aka[0]].filter(Boolean).join(' · '),
+  cat: e.category,
+  short: e.short,
+  tiles: e.tiles,
+}));
+const start = todayIndex(terms.length, 100);
+const t = terms[start];
+const json = JSON.stringify(terms).replace(/</g, '\\u003c');
+---
+<section class="wrap" aria-labelledby="term-title">
+  <div class="panel term" data-term data-start={start} style={`--term:${getBoard('study').ink}`}>
+    <div class="term__head">
+      <h2 id="term-title">오늘의 용어</h2>
+      <span data-t="cat">{t.cat}</span>
+    </div>
+    <div class="term__name">
+      <strong data-t="term">{t.term}</strong>
+      <span data-t="sub">{t.sub}</span>
+    </div>
+    <div class="term__tiles" data-t="tiles" hidden={!t.tiles} set:html={t.tiles ? tilesHtml(t.tiles) : ''} />
+    <p data-t="short">{t.short}</p>
+    <a data-t="url" href={t.url}>{GLOSSARY.label}에서 더 보기 →</a>
+    <script type="application/json" data-t="json" set:html={json} />
+  </div>
+</section>
+
+<script>
+  import { tilesHtml } from '../lib/tile-html';
+  import { todayIndex } from '../lib/today';
+
+  // 빌드한 날과 오늘의 용어가 다르면 바꿔 끼웁니다
+  const root = document.querySelector<HTMLElement>('[data-term]');
+  if (root) {
+    const part = (name: string) => root.querySelector<HTMLElement>(`[data-t="${name}"]`)!;
+    const terms = JSON.parse(part('json').textContent!);
+    const index = todayIndex(terms.length, 100);
+    if (index !== Number(root.dataset.start)) {
+      const t = terms[index];
+      for (const k of ['cat', 'term', 'sub', 'short']) part(k).textContent = t[k];
+      part('tiles').hidden = !t.tiles;
+      part('tiles').innerHTML = t.tiles ? tilesHtml(t.tiles) : '';
+      (part('url') as HTMLAnchorElement).href = t.url;
+    }
+  }
+</script>
+
+<style>
+  .term { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; }
+  .term__head { display: flex; flex-direction: column; }
+  h2 { margin: 0; font-size: 18px; letter-spacing: -0.02em; }
+  .term__head span { font-size: 12px; color: var(--muted); }
+  .term__name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; }
+  .term__name strong { font-size: 32px; font-weight: 800; line-height: 1.3; letter-spacing: -0.03em; color: var(--term); }
+  .term__name span { font-size: 14px; color: var(--muted); }
+  .term__tiles[hidden] { display: none; }
+  .term__tiles :global(.tiles) { --tw: 26px; flex-wrap: wrap; margin: 0; vertical-align: top; }
+  p { margin: 0; flex: 1 1 260px; font-size: 15px; line-height: 1.65; color: var(--ink-2); }
+  .term > a { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; font-weight: 700; text-decoration: none; }
+  @media (max-width: 640px) {
+    .term { flex-direction: column; align-items: stretch; }
+    .term__head { flex-direction: row; align-items: baseline; justify-content: space-between; }
+    p { flex: none; }
+  }
+</style>

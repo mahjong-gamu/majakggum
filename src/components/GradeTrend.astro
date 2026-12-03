@@ -1,0 +1,87 @@
+---
+// 메인 화면 「AI 평가 추이」: 고쿠잔으로 복기한 글의 새 평가만, 최근 10판
+import GradeBadge from './GradeBadge.astro';
+import { formatDate } from '../lib/boards';
+import { postUrl } from '../lib/posts';
+
+interface Props { reviews: any[] } // 최신순 복기 글
+const games = Astro.props.reviews
+  .filter((e) => e.data.ai === '고쿠잔' && e.data.metrics.newGrade && Number.isFinite(parseFloat(e.data.metrics.newPoints)))
+  .slice(0, 10)
+  .reverse()
+  .map((e) => ({ url: postUrl('reviews', e.id), date: formatDate(e.data.date), grade: e.data.metrics.newGrade as string, points: parseFloat(e.data.metrics.newPoints), engine: e.data.engine }));
+const n = games.length;
+const last = games[n - 1];
+
+const ORDER = ['S+', 'S', 'S-', 'A', 'B', 'C', 'D'];
+const count = (g: string) => games.filter((x) => x.grade === g).length;
+const common = [...ORDER].sort((a, b) => count(b) - count(a))[0]; // 수가 같으면 높은 등급
+const best = n ? games.reduce((a, b) => (b.points > a.points ? b : a)) : undefined;
+const avg = n ? (games.reduce((s, g) => s + g.points, 0) / n).toFixed(1) : '';
+
+// 그래프 자리 (viewBox 520 × 180)
+const low = Math.min(40, ...games.map((g) => g.points - 5));
+const step = 452 / Math.max(n - 1, 1);
+const x = (i: number) => 44 + i * step;
+const y = (p: number) => 164 - ((p - low) / (100 - low)) * 134;
+const hit = Math.min(step, 60); // 누르는 칸 너비
+---
+<div class="panel trend">
+  <h3>AI 평가 추이</h3>
+  {n >= 2 ? (
+    <>
+      <dl class="nums">
+        <div><dt>최근 {n}판 평균</dt><dd class="digits">{avg}점</dd></div>
+        <div><dt>가장 많은 등급</dt><dd>{common}</dd></div>
+        <div class="best"><dt>최고</dt><dd class="digits">{best!.grade} · {best!.points}</dd></div>
+      </dl>
+      <svg viewBox="0 0 520 180" role="group" aria-label={`최근 ${n}판 고쿠잔 새 평가 점수`}>
+        {[50, 70, 90].map((p) => (
+          <>
+            <line x1="28" x2="512" y1={y(p)} y2={y(p)} />
+            <text x="0" y={y(p) + 4}>{p}</text>
+          </>
+        ))}
+        <polyline points={games.map((g, i) => `${x(i)},${y(g.points)}`).join(' ')} />
+        {games.map((g, i) => (
+          <a href={g.url} aria-label={`${g.date} 복기: ${g.grade} ${g.points}점`}>
+            <rect x={x(i) - hit / 2} y="0" width={hit} height="180" />
+            <circle cx={x(i)} cy={y(g.points)} r="5" />
+            <text class="grade" x={x(i)} y={y(g.points) - 11}>{g.grade}</text>
+          </a>
+        ))}
+      </svg>
+    </>
+  ) : last ? (
+    <a class="one" href={last.url}><GradeBadge label="새 평가" grade={last.grade} points={String(last.points)} size="lg" /></a>
+  ) : (
+    <p class="empty">고쿠잔으로 복기한 글이 쌓이면 여기에 등급 흐름이 보여요.</p>
+  )}
+  {last && <small>고쿠잔 새 평가 · 분석: <a href="https://gokujan.com" target="_blank" rel="noopener">極雀 Gokujan</a> · {last.engine ?? '제니스 1.0'}</small>}
+</div>
+
+<style>
+  .trend { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  h3 { margin: 0; font-size: 18px; letter-spacing: -0.02em; }
+  .nums { margin: 0; display: flex; flex-wrap: wrap; gap: 10px 24px; }
+  .nums dt { font-size: 12px; color: var(--muted); }
+  .nums dd { margin: 0; font-size: 26px; font-weight: 800; line-height: 1.3; color: var(--brand); }
+  .nums .best dd { color: var(--point); }
+  svg { display: block; width: 100%; height: auto; margin-top: auto; overflow: visible; }
+  line { stroke: var(--line); }
+  polyline { fill: none; stroke: var(--accent); stroke-width: 2.5; }
+  rect { fill: transparent; }
+  circle { fill: var(--brand); }
+  svg a:hover circle { fill: var(--point); }
+  text { font-size: 12px; fill: var(--muted); }
+  .grade { font-size: 13px; font-weight: 700; text-anchor: middle; fill: var(--ink-2); }
+  small { font-size: 12px; color: var(--muted); }
+  small a { display: inline-block; padding: 14px 0; margin: -14px 0; }
+  .one {align-self: flex-start; display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+  .empty { margin: auto 0; padding: 12px 0; font-size: 15px; color: var(--muted); }
+  @media (max-width: 640px) {
+    text { font-size: 17px; }
+    .grade { font-size: 18px; }
+    .nums dd { font-size: 22px; }
+  }
+</style>
