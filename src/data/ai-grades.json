@@ -1,1 +1,7 @@
-{ "updatedAt": "", "model": "제니스 1.0", "games": [] }
+{
+  "updatedAt": "2026-12-03",
+  "model": "제니스 1.0",
+  "games": [
+    {"no":501,"date":"2026-12-03","grade":"A","points":76,"match":67.86,"bad":3.57}
+  ]
+}
