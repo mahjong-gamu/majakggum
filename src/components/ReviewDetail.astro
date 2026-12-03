@@ -109,7 +109,7 @@ const color = (pick: string) => (pick === 'ai' || pick === 'both' ? 'var(--green
           {goku && (
             <div class="credit credit--box">
               <p>분석: <a href={data.gokujan ?? 'https://gokujan.com'} target="_blank" rel="noopener">極雀 Gokujan</a>{data.engine && ` · ${data.engine}`}</p>
-              {(m.newGrade || m.grade) && <p>새 평가는 고정된 기준 대국 묶음과 비교한 등급(시범), 기존 평가는 같은 모델로 복기한 대국들 안에서의 상대 위치이며, 둘 다 단위(段位)와는 다릅니다.</p>}
+              {(m.newGrade || m.grade) && <p>등급은 고쿠잔 새 평가(고정된 기준 대국 묶음과 비교, 시범 운영)이며 단위(段位)와는 다릅니다.</p>}
             </div>
           )}
         </div>

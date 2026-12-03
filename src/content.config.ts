@@ -87,10 +87,10 @@ const reviews = defineCollection({
         bad: z.string().optional(), // 악수율
         coach: z.string().optional(), // 빅코치 판단
         // 아래는 고쿠잔 글 (match 는 함께 씀)
-        grade: z.string().optional(), // 기존 평가 등급
-        points: z.string().optional(), // 기존 평가 점수 (0~100)
-        newGrade: z.string().optional(), // 새 평가 등급
-        newPoints: z.string().optional(), // 새 평가 점수
+        grade: z.string().optional(), // 기존 평가 — 작성기는 쓰지 않음(비워 둠)
+        points: z.string().optional(), // 기존 평가 — 작성기는 쓰지 않음(비워 둠)
+        newGrade: z.string().optional(), // 고쿠잔 새 평가 등급 — 이 사이트는 이것만 씀
+        newPoints: z.string().optional(), // 고쿠잔 새 평가 점수 — 이 사이트는 이것만 씀
         miss: z.string().optional(), // 실착률
         inaccuracy: z.string().optional(), // 부정확 횟수
         mistake: z.string().optional(), // 실수 횟수
