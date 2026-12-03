@@ -52,11 +52,12 @@ const q = quizzes[start];
 const json = JSON.stringify(quizzes.map(({ hand, ...rest }) => rest)).replace(/</g, '\\u003c');
 ---
 <section class="quiz" data-quiz data-start={start} aria-labelledby="quiz-title">
-  <div class="quiz__head">
-    <h2 id="quiz-title">나라면 뭘 버릴까?</h2>
+  <div class="quiz__head"><span class="eyebrow">Today's Quiz</span><span class="quiz__chip">오늘의 문제</span></div>
+  <h2 id="quiz-title">나라면 뭘 버릴까?</h2>
+  <div class="quiz__card">
     <p class="digits" data-q="info">{q.info}</p>
+    <div class="quiz__hand" data-q="hand"><Tiles tiles={q.hand.tiles} draw={q.hand.draw} melds={q.hand.melds} size="lg" /></div>
   </div>
-  <div class="quiz__hand" data-q="hand"><Tiles tiles={q.hand.tiles} draw={q.hand.draw} melds={q.hand.melds} size="lg" /></div>
   <p class="quiz__hint" data-q="hint">{q.hint}</p>
   <div class="quiz__choices" data-q="choices" role="group" aria-label="고를 패">
     {q.choices.map((c) => <button type="button" aria-pressed="false">{c}</button>)}
@@ -149,21 +150,24 @@ const json = JSON.stringify(quizzes.map(({ hand, ...rest }) => rest)).replace(/<
 
 <!-- 답 칸은 브라우저에서 만들어지므로 전역 스타일로 둡니다 -->
 <style is:global>
-  .quiz { display: flex; flex-direction: column; gap: 16px; min-width: 0; padding: 28px; background: var(--card); color: var(--ink); border-radius: var(--r-lg); box-shadow: var(--shadow); }
+  .quiz { display: flex; flex-direction: column; gap: 16px; min-width: 0; padding: 24px; background: var(--paper); color: var(--ink); border-radius: var(--r-lg); }
   .quiz p { margin: 0; }
-  .quiz__head { display: flex; flex-direction: column; gap: 4px; }
-  .quiz__head h2 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
-  .quiz__head p, .quiz__hint { font-size: 14px; color: var(--muted); }
-  .quiz__hand { padding-top: 8px; }
-  .quiz__choices { display: flex; flex-wrap: wrap; gap: 10px; }
-  .quiz__choices button { min-height: 44px; padding: 0 20px; border-radius: 50px; border: 1.5px solid var(--line-2); background: #fff; color: var(--ink); font-size: 15px; font-weight: 700; cursor: pointer; transition: all 0.2s ease; }
-  .quiz__choices button:hover { border-color: var(--accent); }
+  .quiz__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+  .quiz__chip { padding: 3px 10px; border-radius: 50px; background: var(--mint); color: var(--brand); font-size: 12px; font-weight: 700; }
+  .quiz h2 { margin: 0; font-size: 21px; font-weight: 700; letter-spacing: -0.02em; }
+  .quiz__card { display: flex; flex-direction: column; gap: 10px; padding: 18px 16px; border-radius: var(--r-sm); background: var(--card); }
+  .quiz__card p { font-size: 13px; color: var(--muted); }
+  .quiz__hint { font-size: 14px; color: var(--muted); }
+  .quiz__hand { padding-top: 6px; }
+  .quiz__choices { display: flex; flex-wrap: wrap; gap: 8px; }
+  .quiz__choices button { flex: 1 1 0; min-width: max-content; min-height: 48px; padding: 0 14px; border-radius: 50px; border: 1px solid var(--accent); background: transparent; color: var(--accent); font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.2s ease; }
+  .quiz__choices button:hover { background: var(--mint); }
   .quiz__choices button:active { transform: scale(0.95); }
-  .quiz__choices button[aria-pressed='true'] { background: var(--brand); border-color: var(--brand); color: #fff; }
-  .quiz__result { display: flex; flex-direction: column; gap: 10px; padding: 18px; border-radius: var(--r-sm); background: var(--paper); }
+  .quiz__choices button[aria-pressed='true'] { background: var(--accent); color: #fff; }
+  .quiz__result { display: flex; flex-direction: column; gap: 10px; padding: 20px; border-radius: var(--r-sm); background: var(--card); }
   .quiz__result[hidden] { display: none; }
   .quiz__ok { color: var(--brand); }
-  .quiz__no { color: var(--point); }
+  .quiz__no { color: var(--ink-2); }
   .quiz__row { display: grid; grid-template-columns: 64px minmax(0, 1fr) 52px 128px; gap: 10px; align-items: center; font-size: 14px; }
   .quiz__bar { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
   .quiz__bar i { display: block; height: 100%; border-radius: 4px; }
@@ -175,8 +179,8 @@ const json = JSON.stringify(quizzes.map(({ hand, ...rest }) => rest)).replace(/<
   .quiz__foot a { text-decoration: none; }
   .quiz__foot button { padding: 0; border: 0; background: none; color: var(--muted); cursor: pointer; }
   @media (max-width: 640px) {
-    .quiz { padding: 20px 16px; }
-    .quiz__result { padding: 14px; }
+    .quiz { padding: 20px 14px; }
+    .quiz__card, .quiz__result { padding: 14px 12px; }
     .quiz__row { grid-template-columns: 56px minmax(0, 1fr) 48px; row-gap: 2px; }
     .quiz__tag { grid-column: 2 / -1; }
     .quiz__tag:empty { display: none; }

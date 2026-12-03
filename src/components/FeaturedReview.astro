@@ -3,6 +3,7 @@
 import Tiles from './Tiles.astro';
 import GradeBadge from './GradeBadge.astro';
 import { mainMoment, momentLabel, momentsOf } from '../lib/mahjong';
+import { formatDate } from '../lib/boards';
 import { postUrl } from '../lib/posts';
 
 interface Props { entry: any }
@@ -13,63 +14,72 @@ const more = momentsOf(d).length - 1;
 const aiPick = moment.candidates.find((c: any) => c.pick === 'ai' || c.pick === 'both');
 const myPick = moment.candidates.find((c: any) => c.pick === 'me' || c.pick === 'both');
 // 고쿠잔 글에만: 새 평가 배지와 「내 선택」 줄 (글 화면 ReviewDetail.astro 와 같은 문구)
+const url = postUrl('reviews', entry.id);
 const goku = d.ai === '고쿠잔';
 const [rank, total] = (moment.rank ?? '').split('/');
-const mine = goku ? [rank && total ? `AI 후보 ${total}개 중 ${rank}번째` : '', moment.grade ?? ''].filter(Boolean).join(' · ') : '';
+const mine = goku && rank && total ? `AI 후보 ${total}개 중 ${rank}번째` : '';
+const grade = goku ? moment.grade : undefined;
+const picks = [
+  { who: '마작껌의 선택', pick: myPick, color: 'var(--me)' },
+  { who: `${goku ? 'AI' : 'Mortal'} 추천`, pick: aiPick, color: 'var(--accent)' },
+].filter((p) => p.pick);
 ---
-<a class="table" href={postUrl('reviews', entry.id)} aria-label={`최근 복기: ${d.title}`}>
-  <div class="table__meta">
-    <span class="digits">{momentLabel(moment)} · {moment.title}{more > 0 && <small class="table__more-m"> 외 {more}국면</small>}</span>
-    <span class="table__sub">{d.meta}{goku && d.metrics.newGrade && <GradeBadge label="새 평가" grade={d.metrics.newGrade} points={d.metrics.newPoints} size="sm" />}</span>
-  </div>
-  <div class="table__hand">
-    <Tiles tiles={moment.hand} draw={moment.draw} melds={moment.players?.[d.myseat]?.melds ?? []} size="lg" />
-  </div>
-  <div class="picks">
-    {myPick && (
-      <div class="pick pick--me">
-        <span class="pick__who">마작껌의 선택</span>
-        <span class="pick__what">{myPick.action}</span>
-        <span class="pick__bar"><i style={`width:${myPick.prob}%`}></i></span>
-        <span class="digits pick__p">{myPick.prob}%</span>
+<article class="feat">
+  <div class="feat__in">
+    <div class="feat__main">
+      <div class="feat__meta digits">
+        <span class="feat__chip">패보 복기</span>
+        <span>{formatDate(d.date)} · {d.meta}</span>
+        {goku && d.metrics.newGrade && <GradeBadge label="새 평가" grade={d.metrics.newGrade} points={d.metrics.newPoints} size="sm" />}
       </div>
-    )}
-    {aiPick && (
-      <div class="pick pick--ai">
-        <span class="pick__who">{goku ? 'AI' : 'Mortal'} 추천</span>
-        <span class="pick__what">{aiPick.action}</span>
-        <span class="pick__bar"><i style={`width:${aiPick.prob}%`}></i></span>
-        <span class="digits pick__p">{aiPick.prob}%</span>
+      <a class="feat__title" href={url}>{moment.title}{more > 0 && <small> 외 {more}국면</small>}</a>
+      <span class="feat__info digits">{[momentLabel(moment), moment.situation].filter(Boolean).join(' · ')}</span>
+      <Tiles tiles={moment.hand} draw={moment.draw} melds={moment.players?.[d.myseat]?.melds ?? []} size="lg" />
+    </div>
+    <div class="feat__side">
+      {picks.map(({ who, pick, color }) => (
+        <div class="feat__pick digits">
+          <span class="feat__who">{who}</span>
+          <div>
+            <b>{pick.action}</b>
+            <span class="feat__bar"><i style={`width:${Math.max(pick.prob, 1.5)}%;background:${color}`}></i></span>
+          </div>
+          <span class="feat__p">{pick.prob}%</span>
+        </div>
+      ))}
+      <div class="feat__foot">
+        {(mine || grade) && <span>내 선택: {mine}{mine && grade && ' · '}{grade && <b>{grade}</b>}</span>}
+        <a class="btn btn--light btn--small" href={url} aria-label={`복기 읽기: ${d.title}`}>복기 읽기 →</a>
       </div>
-    )}
+    </div>
   </div>
-  <div class="table__foot">
-    {mine && <span class="table__mine">내 선택: {mine}</span>}
-    <span class="table__more">복기 읽기 →</span>
-  </div>
-</a>
+</article>
 
 <style>
-  .table { display: flex; flex-direction: column; gap: 22px; width: 100%; min-width: 0; text-decoration: none; color: #fff; padding: clamp(20px, 3vw, 28px); border-radius: var(--r-lg); background: var(--uplift); box-shadow: 0 0 6px rgba(0, 0, 0, 0.24), 0 8px 12px rgba(0, 0, 0, 0.14); transition: transform 0.2s ease, box-shadow 0.2s ease; }
-  .table:hover { color: #fff; transform: translateY(-2px); }
-  .table:active { transform: scale(0.98); box-shadow: 0 0 6px rgba(0, 0, 0, 0.24), 0 8px 12px rgba(0, 0, 0, 0); }
-  .table__meta { display: flex; flex-direction: column; gap: 2px; }
-  .table__meta .digits { font-size: 16px; font-weight: 700; color: #fff; }
-  .table__more-m { font-size: 13px; font-weight: 500; color: var(--felt-muted); }
-  .table__sub { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 13px; color: var(--felt-muted); }
-  .table__hand { padding-top: 8px; }
-  .table__hand :global(.tile) { filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.35)); }
-  .picks { display: flex; flex-direction: column; gap: 10px; }
-  .pick { display: grid; grid-template-columns: 92px minmax(0, 1fr) 54px; grid-template-areas: 'who what p' 'who bar p'; align-items: center; column-gap: 12px; row-gap: 6px; }
-  .pick__who { grid-area: who; font-size: 12px; font-weight: 700; color: var(--felt-muted); }
-  .pick__what { grid-area: what; font-size: 15px; font-weight: 700; }
-  .pick__bar { grid-area: bar; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.14); overflow: hidden; }
-  .pick__bar i { display: block; height: 100%; border-radius: 3px; }
-  .pick--me .pick__bar i { background: var(--me); }
-  .pick--ai .pick__bar i { background: var(--mint); }
-  .pick__p { grid-area: p; text-align: right; font-size: 14px; font-weight: 600; }
-  .table__foot { margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; }
-  .table__mine { font-size: 13px; font-weight: 600; color: #ffd9c2; }
-  .table__more { margin-left: auto; display: inline-flex; align-items: center; min-height: 44px; padding: 6px 18px; border-radius: 50px; background: #fff; color: var(--accent); font-size: 14px; font-weight: 600; }
-  @media (max-width: 640px) { .table { padding: 18px 14px; } }
+  /* 카드 폭이 좁으면(휴대폰 등) 위아래로 쌓습니다 */
+  .feat { container-type: inline-size; min-width: 0; width: 100%; background: var(--card); color: var(--ink); border-radius: var(--r-lg); box-shadow: var(--shadow); }
+  .feat__in { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 32px; align-items: center; padding: 28px; }
+  .feat__main, .feat__side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .feat__side { padding-left: 32px; border-left: 1px solid var(--line); }
+  .feat__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-size: 13px; color: var(--muted); }
+  .feat__chip { padding: 3px 10px; border-radius: 50px; background: var(--mint); color: var(--brand); font-size: 12px; font-weight: 700; }
+  .feat__title { font-size: 19px; font-weight: 700; line-height: 1.45; letter-spacing: -0.02em; color: var(--ink); text-decoration: none; }
+  .feat__title small { font-size: 14px; font-weight: 500; color: var(--muted); }
+  .feat__info { font-size: 13px; font-weight: 600; color: var(--brand); }
+  .feat__pick { display: grid; grid-template-columns: 92px minmax(0, 1fr) 56px; align-items: center; gap: 12px; font-size: 15px; }
+  .feat__pick div { display: flex; flex-direction: column; gap: 6px; }
+  .feat__who { font-size: 13px; font-weight: 600; color: var(--muted); }
+  .feat__bar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+  .feat__bar i { display: block; height: 100%; border-radius: 3px; }
+  .feat__p { text-align: right; font-weight: 600; }
+  .feat__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; padding-top: 6px; font-size: 14px; color: var(--ink-2); }
+  .feat__foot .btn { margin-left: auto; min-height: 44px; }
+  @container (max-width: 720px) {
+    .feat__in { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+    .feat__side { padding: 20px 0 0; border-left: 0; border-top: 1px solid var(--line); }
+  }
+  @container (max-width: 480px) {
+    .feat__in { padding: 20px 16px; }
+    .feat__title { padding: 8px 0; margin: -8px 0; }
+  }
 </style>

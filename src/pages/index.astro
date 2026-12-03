@@ -61,10 +61,8 @@ const cards = (await getBoardPosts('news'))
           <h2 id="review-title" class="section-title">최근 복기</h2>
           <a class="head-link" href="/reviews/">패보 복기 전체 보기 →</a>
         </div>
-        <div class="review">
-          <div class="review__box"><FeaturedReview entry={featured} /></div>
-          <GradeTrend reviews={reviews} />
-        </div>
+        <FeaturedReview entry={featured} />
+        <GradeTrend />
       </section>
     )}
 
@@ -133,10 +131,6 @@ const cards = (await getBoardPosts('news'))
   .section-head { flex-wrap: wrap; }
   .head-link { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; font-weight: 700; text-decoration: none; }
 
-  /* 최근 복기 + AI 평가 추이 */
-  .review { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 24px; }
-  .review__box { display: flex; min-width: 0; padding: 6px; border-radius: var(--r-lg); background: var(--house); }
-
   /* 게시판별 최신 글 */
   .boards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
   .board { overflow: hidden; background: var(--card); border-radius: var(--r-lg); box-shadow: var(--shadow); }
@@ -157,7 +151,7 @@ const cards = (await getBoardPosts('news'))
   .card__title { font-size: 14px; font-weight: 600; line-height: 1.45; }
 
   @media (max-width: 960px) {
-    .hero, .review, .boards { grid-template-columns: minmax(0, 1fr); }
+    .hero, .boards { grid-template-columns: minmax(0, 1fr); }
   }
   @media (max-width: 640px) {
     .home { gap: 48px; }

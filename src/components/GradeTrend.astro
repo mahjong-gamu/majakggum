@@ -1,87 +1,97 @@
 ---
-// 메인 화면 「AI 평가 추이」: 고쿠잔으로 복기한 글의 새 평가만, 최근 10판
-import GradeBadge from './GradeBadge.astro';
-import { formatDate } from '../lib/boards';
-import { postUrl } from '../lib/posts';
+// 메인 화면 「AI 평가 추이」: 작혼 단위전 기록의 고쿠잔 새 평가, 최근 20판 (자료: src/data/ai-grades.json)
+import data from '../data/ai-grades.json';
 
-interface Props { reviews: any[] } // 최신순 복기 글
-const games = Astro.props.reviews
-  .filter((e) => e.data.ai === '고쿠잔' && e.data.metrics.newGrade && Number.isFinite(parseFloat(e.data.metrics.newPoints)))
-  .slice(0, 10)
-  .reverse()
-  .map((e) => ({ url: postUrl('reviews', e.id), date: formatDate(e.data.date), grade: e.data.metrics.newGrade as string, points: parseFloat(e.data.metrics.newPoints), engine: e.data.engine }));
+interface Game { no: number; date: string; grade: string; points: number }
+const games = (data.games as Game[]).slice(-20);
 const n = games.length;
-const last = games[n - 1];
 
 const ORDER = ['S+', 'S', 'S-', 'A', 'B', 'C', 'D'];
 const count = (g: string) => games.filter((x) => x.grade === g).length;
 const common = [...ORDER].sort((a, b) => count(b) - count(a))[0]; // 수가 같으면 높은 등급
 const best = n ? games.reduce((a, b) => (b.points > a.points ? b : a)) : undefined;
 const avg = n ? (games.reduce((s, g) => s + g.points, 0) / n).toFixed(1) : '';
+const updated = data.updatedAt.slice(5).replace('-', '.');
 
-// 그래프 자리 (viewBox 520 × 180)
+// 넓은 화면용과 휴대폰용 그래프를 따로 그립니다(글자 크기를 지키려고)
 const low = Math.min(40, ...games.map((g) => g.points - 5));
-const step = 452 / Math.max(n - 1, 1);
-const x = (i: number) => 44 + i * step;
-const y = (p: number) => 164 - ((p - low) / (100 - low)) * 134;
-const hit = Math.min(step, 60); // 누르는 칸 너비
+const chart = (kind: string, w: number, h: number) => {
+  const left = 28;
+  const x = (i: number) => left + 8 + (i * (w - left - 18)) / Math.max(n - 1, 1);
+  const y = (p: number) => h - 26 - ((p - low) / (100 - low)) * (h - 50);
+  return { kind, w, h, left, x, y };
+};
+const charts = [chart('wide', 760, 210), chart('phone', 310, 200)];
+const showNo = (i: number) => i === 0 || (i >= 2 && games[i].no % 5 === 0);
 ---
 <div class="panel trend">
-  <h3>AI 평가 추이</h3>
-  {n >= 2 ? (
-    <>
-      <dl class="nums">
-        <div><dt>최근 {n}판 평균</dt><dd class="digits">{avg}점</dd></div>
-        <div><dt>가장 많은 등급</dt><dd>{common}</dd></div>
-        <div class="best"><dt>최고</dt><dd class="digits">{best!.grade} · {best!.points}</dd></div>
-      </dl>
-      <svg viewBox="0 0 520 180" role="group" aria-label={`최근 ${n}판 고쿠잔 새 평가 점수`}>
-        {[50, 70, 90].map((p) => (
-          <>
-            <line x1="28" x2="512" y1={y(p)} y2={y(p)} />
-            <text x="0" y={y(p) + 4}>{p}</text>
-          </>
-        ))}
-        <polyline points={games.map((g, i) => `${x(i)},${y(g.points)}`).join(' ')} />
-        {games.map((g, i) => (
-          <a href={g.url} aria-label={`${g.date} 복기: ${g.grade} ${g.points}점`}>
-            <rect x={x(i) - hit / 2} y="0" width={hit} height="180" />
-            <circle cx={x(i)} cy={y(g.points)} r="5" />
-            <text class="grade" x={x(i)} y={y(g.points) - 11}>{g.grade}</text>
-          </a>
-        ))}
-      </svg>
-    </>
-  ) : last ? (
-    <a class="one" href={last.url}><GradeBadge label="새 평가" grade={last.grade} points={String(last.points)} size="lg" /></a>
-  ) : (
-    <p class="empty">고쿠잔으로 복기한 글이 쌓이면 여기에 등급 흐름이 보여요.</p>
-  )}
-  {last && <small>고쿠잔 새 평가 · 분석: <a href="https://gokujan.com" target="_blank" rel="noopener">極雀 Gokujan</a> · {last.engine ?? '제니스 1.0'}</small>}
+  <div class="text">
+    <div class="head">
+      <h3>AI 평가 추이</h3>
+      {n >= 2 && <span class="sub">고쿠잔 새 평가 · 작혼 단위전</span>}
+    </div>
+    {n >= 2 ? (
+      <>
+        <dl>
+          <div><dt>최근 {n}판 평균</dt><dd class="digits">{avg}점</dd></div>
+          <div><dt>가장 많은 등급</dt><dd>{common}</dd></div>
+          <div><dt>최고</dt><dd class="digits">{best!.grade} · {best!.points}</dd></div>
+        </dl>
+        <p class="source">
+          마작껌 일일 마작 기록에서 매주 월요일 갱신 · 마지막 갱신 {updated} · {games[0].no}~{games[n - 1].no}번째 대국 ·
+          분석: <a href="https://gokujan.com" target="_blank" rel="noopener">極雀 Gokujan</a> · <span class="model">{data.model}</span>
+        </p>
+      </>
+    ) : (
+      <p class="empty">고쿠잔 기록이 쌓이면 여기에 등급 흐름이 보여요.</p>
+    )}
+  </div>
+  {n >= 2 && charts.map((c) => (
+    <svg class={c.kind} viewBox={`0 0 ${c.w} ${c.h}`} role="img" aria-label={`최근 ${n}판 고쿠잔 새 평가 점수: ${games.map((g) => `${g.grade} ${g.points}`).join(', ')}`}>
+      {[50, 70, 90].map((p) => (
+        <>
+          <line x1={c.left} x2={c.w} y1={c.y(p)} y2={c.y(p)} />
+          <text x="0" y={c.y(p) + 4}>{p}</text>
+        </>
+      ))}
+      <polyline points={games.map((g, i) => `${c.x(i)},${c.y(g.points)}`).join(' ')} />
+      {games.map((g, i) => (
+        <>
+          <circle cx={c.x(i)} cy={c.y(g.points)} r="3.5" />
+          <text class="grade" x={c.x(i)} y={c.y(g.points) - 9}>{g.grade}</text>
+          {showNo(i) && <text class="no" x={c.x(i)} y={c.h - 4}>{g.no}</text>}
+        </>
+      ))}
+    </svg>
+  ))}
 </div>
 
 <style>
-  .trend { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-  h3 { margin: 0; font-size: 18px; letter-spacing: -0.02em; }
-  .nums { margin: 0; display: flex; flex-wrap: wrap; gap: 10px 24px; }
-  .nums dt { font-size: 12px; color: var(--muted); }
-  .nums dd { margin: 0; font-size: 26px; font-weight: 800; line-height: 1.3; color: var(--brand); }
-  .nums .best dd { color: var(--point); }
-  svg { display: block; width: 100%; height: auto; margin-top: auto; overflow: visible; }
+  .trend { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; align-items: center; min-width: 0; padding: 28px; }
+  .trend:has(svg) { grid-template-columns: minmax(0, 300px) minmax(0, 1fr); }
+  .text { display: flex; flex-direction: column; gap: 18px; }
+  .head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 8px; }
+  h3 { margin: 0; font-size: 19px; letter-spacing: -0.02em; }
+  .sub, dt, .source { font-size: 13px; color: var(--muted); }
+  dl { margin: 0; display: flex; flex-direction: column; gap: 14px; }
+  dd { margin: 0; font-size: 26px; font-weight: 800; line-height: 1.3; letter-spacing: -0.02em; color: var(--brand); }
+  .source, .empty { margin: 0; line-height: 1.6; }
+  .source a { display: inline-block; padding: 12px 0; margin: -12px 0; }
+  .model { white-space: nowrap; }
+  .empty { font-size: 15px; color: var(--muted); }
+  svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .phone { display: none; }
   line { stroke: var(--line); }
-  polyline { fill: none; stroke: var(--accent); stroke-width: 2.5; }
-  rect { fill: transparent; }
-  circle { fill: var(--brand); }
-  svg a:hover circle { fill: var(--point); }
-  text { font-size: 12px; fill: var(--muted); }
-  .grade { font-size: 13px; font-weight: 700; text-anchor: middle; fill: var(--ink-2); }
-  small { font-size: 12px; color: var(--muted); }
-  small a { display: inline-block; padding: 14px 0; margin: -14px 0; }
-  .one {align-self: flex-start; display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
-  .empty { margin: auto 0; padding: 12px 0; font-size: 15px; color: var(--muted); }
+  polyline { fill: none; stroke: var(--accent); stroke-width: 2.2; }
+  circle { fill: var(--accent); }
+  text { font-size: 11px; fill: var(--muted); }
+  .grade, .no { text-anchor: middle; }
+  .grade { font-weight: 700; fill: var(--ink-2); }
+  @media (max-width: 960px) { .trend:has(svg) { grid-template-columns: minmax(0, 1fr); gap: 24px; } dl { flex-flow: row wrap; gap: 10px 24px; } }
   @media (max-width: 640px) {
-    text { font-size: 17px; }
-    .grade { font-size: 18px; }
-    .nums dd { font-size: 22px; }
+    .trend { padding: 20px 16px; }
+    dd { font-size: 22px; }
+    .wide { display: none; }
+    .phone { display: block; }
   }
 </style>
