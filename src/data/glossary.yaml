@@ -1,4 +1,4 @@
-# 마작 용어 사전 — 묶음 1(90) + 묶음 2(62) + 묶음 3(25) + 묶음 4(35) = 212개 (2026-11-14)
+# 마작 용어 사전 — 묶음 1(90) + 묶음 2(62) + 묶음 3(25) + 묶음 4(35) + 고쿠잔(1) = 213개 (2026-12-03)
 # 원본: 프로젝트 문서 「용어 사전 묶음 1~4 초안」. 지금은 check: true(확인 필요) 항목이 없습니다.
 # 2026-11-15부터 이 파일이 용어 표기의 원본입니다(카드뉴스도 이 파일을 읽음). term = 확정 표기, ok = 함께 쓰는 표기(글에 써도 됨, 없으면 생략), aka = 다른 이름(찾기용, 글에 쓰지 않음).
 
@@ -3655,7 +3655,7 @@
     실력에 따라 **단위**가 오르내리는 **단위전**이 중심입니다. 단위전 방은 동탁·은탁·금탁·옥탁·왕좌탁입니다.
     한국 서비스는 2026년 11월 10일부터 만 19세 이상만 이용할 수 있습니다.
     작혼 공식 사이트의 「마작 교실」에는 역 설명과, 작혼과 KML 한국마작연맹이 함께 낸 리치 마작 표준서가 있어 이 사전도 표기를 맞출 때 참고했습니다.
-  related: [dani, danisen, do-no-ma, shanyu-nanyu, paifu, kml, tenhou, mortal, ronron]
+  related: [dani, danisen, do-no-ma, shanyu-nanyu, paifu, kml, tenhou, mortal, gokujan, ronron]
   sources:
     - https://mahjongsoul.yo-star.com/kr/
     - https://mahjongsoul.yo-star.com/kr/classroom
@@ -3678,11 +3678,30 @@
     2006년 8월에 정식 서비스를 시작한 일본의 온라인 마작입니다. 4인 단위전은 25,000점 시작·30,000점 반환, 우마 10-20입니다.
     단위는 신인 → 9급~1급 → 초단~10단 → **천봉위(天鳳位)** 순서입니다. 초단부터는 포인트가 마이너스가 되면 단이 내려갑니다. 방은 일반탁·상급탁·특상탁·**봉황탁**으로 나뉘고, 봉황탁은 7단 이상·레이팅 2000 이상인 유료 회원만 들어갈 수 있습니다.
     천봉위는 달성한 사람에게 「제○대」 번호가 붙을 만큼 드물어서, 처음 달성한 아사쿠라 고신(朝倉康心)은 그 실적으로 프로가 되어 M리그(U-NEXT 파이리츠)에서 뛰었습니다. 그래서 「천봉 ○단」은 실력을 말하는 기준으로 자주 쓰입니다.
-  related: [jantama, mortal, pirates, paifu, naga]
+  related: [jantama, mortal, gokujan, pirates, paifu, naga]
   sources:
     - https://tenhou.net/man/
     - https://gendai.media/articles/-/67507
     - /news/2026-11-04-mahjongsoul-japan-korea-exchange/
+  check: false
+
+- id: gokujan
+  term: 고쿠잔
+  ja: 極雀
+  aka: [Gokujan, 고쿠쟝, 고쿠장, 극작]
+  category: 인터넷 마작·AI 서비스
+  short: 패보를 넣으면 AI가 한 수씩 복기해 주는 웹 서비스. 2026년 12월부터 이 사이트의 패보 복기는 고쿠잔의 제니스 1.0으로 합니다.
+  tiles: null
+  han: null
+  rule_note: null
+  detail: |
+    천봉·작혼·Riichi City 등의 패보를 넣으면 수마다 AI가 추천하는 수와 후보별 확률을 보여 줍니다. 4인·3인 마작을 모두 지원하고 한국어 화면도 있습니다.
+    내가 둔 수는 **AI 일치 · 기타 불일치 · 부정확 · 실수 · 대실수**로 나뉘고, 한 판 전체에는 **S+ / S / S- / A / B / C / D** 등급과 0~100 점수가 붙습니다. 「기존 평가」는 같은 모델로 복기한 대국들 안에서 그 판의 상대적 위치이고, 2026년 12월 시범 운영 중인 「새 평가」는 고정된 외부 대국 묶음을 기준으로 해서 어느 모델에서나 같은 뜻입니다. 둘 다 단위(段位)를 뜻하지 않습니다.
+    평가 모델은 **제니스(ZENITH) 1.0**과 **리겔(RIGEL) 1.4** 가운데 고를 수 있고, 이 사이트는 제니스 1.0을 씁니다.
+    이용약관(v1.4)에 따라 비상업 목적으로 출처(極雀 / Gokujan)를 밝히면 분석 화면이나 내용을 블로그·SNS에 인용할 수 있어서, 복기 글마다 출처를 적습니다.
+  related: [mortal, paifu, jantama, tenhou]
+  sources:
+    - https://gokujan.com/
   check: false
 
 - id: mortal
@@ -3690,7 +3709,7 @@
   ja: Mortal
   aka: [모탈, 모털, 모르탈, mjai-reviewer, mjai, 마작 AI]
   category: 인터넷 마작·AI 서비스
-  short: 누구나 무료로 쓸 수 있는 오픈 소스 리치 마작 AI. 이 사이트의 패보 복기는 Mortal의 선택과 비교합니다.
+  short: 누구나 무료로 쓸 수 있는 오픈 소스 리치 마작 AI. 이 사이트의 2026년 11월까지 패보 복기는 Mortal의 선택과 비교했습니다.
   tiles: null
   han: null
   rule_note: null
@@ -3698,7 +3717,7 @@
     Equim이 만든 리치 마작 AI로, 심층 강화 학습으로 강해졌습니다. 코드가 공개된 오픈 소스(AGPL-3.0)이고, 천봉 4인 단위전 룰에 맞춰져 있습니다.
     직접 내려받지 않아도 **mjai-reviewer** 웹 서비스(mjai.ekyu.moe)에 작혼·천봉 패보를 넣으면, 국면마다 Mortal이 고른 패와 후보별 확률을 볼 수 있습니다.
     이 사이트의 패보 복기 글은 (마작껌)의 선택과 Mortal의 선택을 나란히 놓고 봅니다. Mortal은 왜 그 패를 골랐는지 말해 주지 않기 때문에, 글에 적은 Mortal의 이유는 모두 **추정**입니다.
-  related: [naga, paifu, tenhou, jantama]
+  related: [gokujan, naga, paifu, tenhou, jantama]
   sources:
     - https://github.com/Equim-chan/Mortal
     - https://mortal.ekyu.moe/

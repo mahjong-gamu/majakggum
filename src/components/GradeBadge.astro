@@ -1,0 +1,22 @@
+---
+// 고쿠잔 등급 배지 (S+, S, S-, A, B, C, D). 색은 고쿠잔 화면과 같게, 글자는 어두운 색
+interface Props {
+  grade: string;
+  points?: string;
+  label?: string; // 앞에 붙는 말 (예: 새 평가)
+  size?: 'lg' | 'md' | 'sm';
+}
+const { grade, points, label, size = 'md' } = Astro.props;
+const COLORS: Record<string, string> = { 'S+': '#fde047', S: '#f5c518', 'S-': '#d4a017', A: '#34d399', B: '#60a5fa', C: '#fbbf24', D: '#f87171' };
+---
+<span class:list={['grade', `grade--${size}`]} style={`background:${COLORS[grade] ?? 'var(--paper-2)'}`}>{label && <small>{label}</small>}<b>{grade}</b>{points && <span>· {points}점</span>}</span>
+
+<style>
+  .grade { display: inline-flex; align-items: baseline; gap: 5px; border-radius: 999px; color: var(--ink); white-space: nowrap; line-height: 1.3; }
+  .grade small { font-size: 0.8em; font-weight: 600; }
+  .grade b { font-weight: 800; }
+  .grade span { font-weight: 600; }
+  .grade--lg { padding: 6px 14px; font-size: 18px; }
+  .grade--md { padding: 4px 11px; font-size: 13px; }
+  .grade--sm { padding: 1px 8px; font-size: 12px; }
+</style>

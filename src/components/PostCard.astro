@@ -1,5 +1,6 @@
 ---
 import Tiles from './Tiles.astro';
+import GradeBadge from './GradeBadge.astro';
 import { getBoard, formatDate } from '../lib/boards';
 import { postUrl } from '../lib/posts';
 import { mainMoment } from '../lib/mahjong';
@@ -17,6 +18,8 @@ const mo = board === 'reviews' ? mainMoment(d) : undefined;
 // 카드 손패: 머리말의 hand, 없으면 대표 국면의 손패
 const hand: string | undefined = d.hand ?? mo?.hand;
 const melds = mo?.players?.[d.myseat]?.melds ?? [];
+// 고쿠잔으로 복기한 글: 등급 배지 (새 평가, 없으면 기존 평가)
+const grade: string | undefined = d.ai === '고쿠잔' ? d.metrics?.newGrade ?? d.metrics?.grade : undefined;
 ---
 <a class="post-card" href={postUrl(board, entry.id)}>
   <div class:list={['post-card__thumb', { 'post-card__thumb--img': d.cover, 'post-card__thumb--card': d.cover && board === 'news' }]} style={`background:${b.tint}`}>
@@ -32,6 +35,7 @@ const melds = mo?.players?.[d.myseat]?.melds ?? [];
     <div class="post-card__top">
       {showBoard && <span class="chip" style={`background:${b.tint};color:${b.ink}`}>{b.label}</span>}
       <span class="date">{formatDate(d.date)}{d.meta && ` · ${d.meta}`}</span>
+      {grade && <GradeBadge label="AI 평가" grade={grade} size="sm" />}
       <span class="post-card__cmt digits" data-cc={`${board}/${entry.id}`} hidden></span>
     </div>
     <span class="post-card__title">{d.title}</span>

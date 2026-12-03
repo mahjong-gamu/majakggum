@@ -60,6 +60,8 @@ const momentSchema = z.object({
   why: z.string().optional(), // 대국 중 내 판단
   mortalWhy: z.string().optional(), // Mortal의 선택 이유 추정
   after: z.string().optional(), // 그 뒤 결과 한 줄
+  grade: z.enum(['AI 일치', '기타 불일치', '부정확', '실수', '대실수']).optional(), // 고쿠잔 수 평가 (고쿠잔 한국어 화면의 공식 이름)
+  rank: z.string().optional(), // 내 선택이 AI 후보 중 몇 번째인지 (예: "4/12" = 12개 중 4번째)
   quiz: z.boolean().default(false), // 나중에 만들 「나라면 뭘 버릴까?」 퀴즈용 표시 (화면에는 안 보임)
 });
 
@@ -70,6 +72,9 @@ const reviews = defineCollection({
     hand: z.string().optional(), // 카드에 보일 대표 손패
     majsoul: z.string().optional(), // 작혼 패보 링크
     mortal: z.string().optional(), // Mortal 리뷰 원본 링크
+    ai: z.enum(['고쿠잔', 'Mortal']).optional(), // 복기 AI — 없으면 예전 Mortal 글
+    engine: z.string().optional(), // 평가 모델 이름 (예: 제니스 1.0)
+    gokujan: z.string().url().optional(), // 고쿠잔 리뷰 링크
     myseat: seatName, // 내 자리 (동1국 기준)
     // 최종 결과 (순위대로): pt = 포인트 등락 (예: "+45.0", "-12")
     finals: z
@@ -81,6 +86,15 @@ const reviews = defineCollection({
         match: z.string().optional(), // 일치율
         bad: z.string().optional(), // 악수율
         coach: z.string().optional(), // 빅코치 판단
+        // 아래는 고쿠잔 글 (match 는 함께 씀)
+        grade: z.string().optional(), // 기존 평가 등급
+        points: z.string().optional(), // 기존 평가 점수 (0~100)
+        newGrade: z.string().optional(), // 새 평가 등급
+        newPoints: z.string().optional(), // 새 평가 점수
+        miss: z.string().optional(), // 실착률
+        inaccuracy: z.string().optional(), // 부정확 횟수
+        mistake: z.string().optional(), // 실수 횟수
+        blunder: z.string().optional(), // 대실수 횟수
       })
       .default({}),
     // 국별 흐름 — 한 국에 한 줄

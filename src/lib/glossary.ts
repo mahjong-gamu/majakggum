@@ -99,6 +99,7 @@ const HOSTS: [RegExp, string][] = [
   [/^https:\/\/ja\.wikipedia\.org\//, '일본어 위키백과'],
   [/^https:\/\/news\.allabout\.co\.jp\//, 'All About 뉴스'],
   [/^https:\/\/tenhou\.net\//, '천봉 공식'],
+  [/^https:\/\/gokujan\.com\//, '極雀 Gokujan'],
   [/^https:\/\/github\.com\/Equim-chan\//, 'Mortal(GitHub)'],
   [/^https:\/\/mortal\.ekyu\.moe\//, 'Mortal 설명서'],
   [/^https:\/\/ron2\.jp\//, '룡룡 공식'],

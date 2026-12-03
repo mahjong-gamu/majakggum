@@ -1,5 +1,6 @@
 ---
 import MahjongTable from './MahjongTable.astro';
+import GradeBadge from './GradeBadge.astro';
 import { kyokuLabel, withMe, momentsOf, mainMoment, momentLabel, parseKyoku } from '../lib/mahjong';
 
 interface Props {
@@ -8,12 +9,25 @@ interface Props {
 const { data } = Astro.props;
 const me = data.myseat;
 const m = data.metrics ?? {};
-const metrics = [
+// 고쿠잔으로 복기한 글 (ai 항목이 없으면 예전 Mortal 글)
+const goku = data.ai === '고쿠잔';
+const ai = goku ? 'AI' : 'Mortal';
+const metrics = (goku ? [
+  { label: 'AI 일치율', value: m.match },
+  { label: '실착률', value: m.miss, warn: true },
+] : [
   { label: '레이팅', value: m.rating },
   { label: '일치율', value: m.match },
   { label: '악수율', value: m.bad, warn: true },
   { label: '빅코치 판단', value: m.coach, text: true },
-].filter((x) => x.value);
+] as { label: string; value?: string; warn?: boolean; text?: boolean }[]).filter((x) => x.value);
+// 고쿠잔: 실수 횟수 한 줄, 국면마다 「내 선택」 한 줄
+const missLine = [['부정확', m.inaccuracy], ['실수', m.mistake], ['대실수', m.blunder]].filter(([, v]) => v).map(([k, v]) => `${k} ${v}`).join(' · ');
+const GRADE_CLASS: Record<string, string> = { 'AI 일치': 'match', '기타 불일치': 'other', 부정확: 'inacc', 실수: 'mistake', 대실수: 'blunder' };
+const myPickLine = (mo: any) => {
+  const [k, n] = (mo.rank ?? '').split('/');
+  return [k && n ? `AI 후보 ${n}개 중 ${k}번째` : '', mo.grade ?? ''].filter(Boolean).join(' · ');
+};
 // 주요 국면: 하나면 지금 화면 그대로, 여럿이면 번호 카드 줄로 넘겨 봅니다
 const moments = momentsOf(data);
 const multi = moments.length > 1;
@@ -43,18 +57,19 @@ function roundText(r: any) {
 }
 
 // 막대가 짧아도 누구의 선택인지 알 수 있게 후보 이름 옆에 붙이는 표시
-const pickTag = (pick: string) => (pick === 'both' ? '마작껌의 선택 · Mortal 1순위' : pick === 'ai' ? 'Mortal 1순위' : pick === 'me' ? '마작껌의 선택' : '');
+const pickTag = (pick: string) => (pick === 'both' ? `마작껌의 선택 · ${ai} 1순위` : pick === 'ai' ? `${ai} 1순위` : pick === 'me' ? '마작껌의 선택' : '');
 const color = (pick: string) => (pick === 'ai' || pick === 'both' ? 'var(--green)' : pick === 'me' ? 'var(--me)' : 'var(--other)');
 ---
 <div class="review">
-  {(data.majsoul || data.mortal) && (
+  {(data.majsoul || data.mortal || data.gokujan) && (
     <div class="links">
       {data.majsoul && <a class="btn btn--light btn--small" href={data.majsoul} target="_blank" rel="noopener">작혼 패보 열기</a>}
-      {data.mortal && <a class="btn btn--light btn--small" href={data.mortal} target="_blank" rel="noopener">Mortal 리뷰 원본</a>}
+      {goku && data.gokujan && <a class="btn btn--light btn--small" href={data.gokujan} target="_blank" rel="noopener">고쿠잔 리뷰 열기</a>}
+      {!goku && data.mortal && <a class="btn btn--light btn--small" href={data.mortal} target="_blank" rel="noopener">Mortal 리뷰 원본</a>}
     </div>
   )}
 
-  {(data.finals.length > 0 || metrics.length > 0) && (
+  {(data.finals.length > 0 || metrics.length > 0 || goku) && (
     <section class="summary" aria-label="대국 결과">
       {data.finals.length > 0 && (
         <div class="panel box">
@@ -73,9 +88,15 @@ const color = (pick: string) => (pick === 'ai' || pick === 'both' ? 'var(--green
           </table>
         </div>
       )}
-      {metrics.length > 0 && (
+      {(metrics.length > 0 || goku) && (
         <div class="panel box">
-          <h2 class="h-small">Mortal 평가</h2>
+          <h2 class="h-small">{ai} 평가</h2>
+          {goku && (m.newGrade || m.grade) && (
+            <div class="grades">
+              {m.newGrade && <GradeBadge label="새 평가" grade={m.newGrade} points={m.newPoints} size="lg" />}
+              {m.grade && <GradeBadge label="기존 평가" grade={m.grade} points={m.points} />}
+            </div>
+          )}
           <dl class="metrics">
             {metrics.map((x) => (
               <div class="metric">
@@ -84,6 +105,13 @@ const color = (pick: string) => (pick === 'ai' || pick === 'both' ? 'var(--green
               </div>
             ))}
           </dl>
+          {goku && missLine && <p class="counts digits">{missLine}</p>}
+          {goku && (
+            <div class="credit credit--box">
+              <p>분석: <a href={data.gokujan ?? 'https://gokujan.com'} target="_blank" rel="noopener">極雀 Gokujan</a>{data.engine && ` · ${data.engine}`}</p>
+              {(m.newGrade || m.grade) && <p>새 평가는 고정된 기준 대국 묶음과 비교한 등급(시범), 기존 평가는 같은 모델로 복기한 대국들 안에서의 상대 위치이며, 둘 다 단위(段位)와는 다릅니다.</p>}
+            </div>
+          )}
         </div>
       )}
     </section>
@@ -122,7 +150,7 @@ const color = (pick: string) => (pick === 'ai' || pick === 'both' ? 'var(--green
           {moments.map((mo: any, i: number) => (
             <button type="button" class="mtab" data-target={mo.id} aria-pressed={mo.id === mainId ? 'true' : 'false'} aria-controls={mo.id}>
               <span class="mtab__n digits">{i + 1}</span>
-              <span class="mtab__text"><b>{momentLabel(mo)}</b><small>{mo.title}</small></span>
+              <span class="mtab__text"><b>{momentLabel(mo)}</b><small>{mo.title}</small>{goku && mo.grade && <span class:list={['mg', `mg--${GRADE_CLASS[mo.grade]}`]}>{mo.grade}</span>}</span>
             </button>
           ))}
         </div>
@@ -130,13 +158,14 @@ const color = (pick: string) => (pick === 'ai' || pick === 'both' ? 'var(--green
       {moments.map((mo: any, i: number) => (
         <div class="panel moment" id={mo.id} data-moment={mo.id}>
           <div class="moment__head">
-            <h3 class="moment__title">{momentLabel(mo)} · {mo.title}</h3>
+            <h3 class="moment__title">{momentLabel(mo)} · {mo.title}{goku && !multi && mo.grade && <span class:list={['mg', 'mg--title', `mg--${GRADE_CLASS[mo.grade]}`]}>{mo.grade}</span>}</h3>
             {mo.situation && <p class="moment__sit">{mo.situation}</p>}
           </div>
           <MahjongTable moment={mo} myseat={data.myseat} />
           {mo.candidates.length > 0 && (
             <div class="stack">
-              <h4 class="h-small">Mortal 판단</h4>
+              <h4 class="h-small">{ai} 판단</h4>
+              {goku && myPickLine(mo) && <p class="mypick">내 선택: {myPickLine(mo)}</p>}
               {mo.candidates.map((c: any) => (
                 <div class="cand">
                   <span class="cand__name">{c.action}{pickTag(c.pick) && <span class:list={['cand__tag', `cand__tag--${c.pick}`]}>({pickTag(c.pick)})</span>}</span>
@@ -145,7 +174,7 @@ const color = (pick: string) => (pick === 'ai' || pick === 'both' ? 'var(--green
                 </div>
               ))}
               <div class="legend">
-                <span><i style="background:var(--green)"></i>Mortal 1순위</span>
+                <span><i style="background:var(--green)"></i>{ai} 1순위</span>
                 <span><i style="background:var(--me)"></i>마작껌의 선택</span>
                 <span><i style="background:var(--other)"></i>그 외</span>
               </div>
@@ -154,7 +183,7 @@ const color = (pick: string) => (pick === 'ai' || pick === 'both' ? 'var(--green
           {(mo.why || mo.mortalWhy) && (
             <div class="notes">
               {mo.why && <div class="note note--me"><h4>대국 중 내 판단</h4><p>{mo.why}</p></div>}
-              {mo.mortalWhy && <div class="note note--ai"><h4>Mortal의 선택 이유 추정</h4><p>{mo.mortalWhy}</p></div>}
+              {mo.mortalWhy && <div class="note note--ai"><h4>{ai}의 선택 이유 추정</h4><p>{mo.mortalWhy}</p></div>}
             </div>
           )}
           {mo.after && <p class="after"><b>그 뒤</b> · {mo.after}</p>}
@@ -163,6 +192,7 @@ const color = (pick: string) => (pick === 'ai' || pick === 'both' ? 'var(--green
           )}
         </div>
       ))}
+      {goku && <p class="credit">분석: <a href={data.gokujan ?? 'https://gokujan.com'} target="_blank" rel="noopener">極雀 Gokujan</a>{data.engine && ` · ${data.engine}`}</p>}
     </section>
   )}
 </div>
@@ -194,6 +224,22 @@ const color = (pick: string) => (pick === 'ai' || pick === 'both' ? 'var(--green
   .metric__v { margin: 0; font-size: 24px; font-weight: 600; line-height: 1.2; color: var(--ink); letter-spacing: -0.02em; }
   .metric__v.warn { color: var(--red); }
   .metric__v.text { font-size: 18px; font-weight: 700; padding-top: 3px; }
+
+  /* 고쿠잔 글: 등급 배지·출처·수 평가 */
+  .grades { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 2px 0 14px; }
+  .counts { margin: 12px 0 0; font-size: 14px; font-weight: 600; color: var(--ink-2); }
+  .credit { margin: 0; font-size: 12px; line-height: 1.6; color: var(--muted); }
+  .credit p { margin: 0; }
+  .credit--box { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+  .credit a { color: var(--accent); text-decoration: underline; }
+  .mypick { margin: 0; font-size: 14px; font-weight: 600; color: var(--ink-2); }
+  .mg { align-self: flex-start; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; line-height: 1.5; white-space: nowrap; color: var(--ink); }
+  .mg--title { display: inline-block; margin-left: 8px; font-size: 12px; letter-spacing: 0; vertical-align: 2px; }
+  .mg--blunder { background: var(--red); color: #fff; }
+  .mg--mistake { background: #f0a060; }
+  .mg--inacc { background: #f7dc6f; }
+  .mg--other { background: #dcd9d1; }
+  .mg--match { background: var(--mint); color: var(--brand); }
 
   /* 국별 흐름: 한 국에 한 줄 */
   .rounds { list-style: none; margin: 0; padding: 0; background: var(--card); border-radius: var(--r-md); box-shadow: var(--shadow); overflow: hidden; }
