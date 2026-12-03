@@ -19,6 +19,7 @@
 - 토요일 공부 시리즈(10:00)는 `src/content/study/` 의 글을 카드뉴스로 줄이거나, 새 주제면 공부 글도 함께 올립니다. 그래서 공부 글을 새로 쓸 때는 `draft: true` 나 `publishAt` 으로 시작하고, 같은 주제가 이미 있는지 `src/content/study/` 를 먼저 봅니다.
 - 예약 게시: `publishAt: "…+09:00"` → `.github/workflows/scheduled-publish.yml` 이 15분마다 공개.
 - 용어 사전: `src/data/glossary.yaml`(묶음 1~4 + 고쿠잔, 213개) + `glossary-pending.yaml`. `GLOSSARY_PUBLIC`(src/lib/glossary.ts)이 꺼져 있으면 운영 사이트에 안 나옴(2026-11-14 켜서 공개함. `npm run dev` 에서는 항상 보임). 2026-11-15부터 이 파일이 용어 표기의 원본(아래 「용어 표기」).
+- AI 평가 추이 자료는 `src/data/ai-grades.json` — 엑셀에서 매주 월요일 PC 작업(마작껌 AI 평가 갱신)이 갱신. 손으로 고치지 않음.
 - Node 22.22 이상. 확인은 `npm run build`, 화면 확인은 `npm run dev`.
 
 ## 작업 규칙

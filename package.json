@@ -5,6 +5,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
+    "grades": "node scripts/update-ai-grades.mjs",
     "astro": "astro",
     "tiles": "npm install --no-save @fontsource/lxgw-wenkai-tc@5.3.1 opentype.js@2.0.0 && node scripts/gen-tiles.mjs"
   },
@@ -17,5 +18,8 @@
   "private": true,
   "engines": {
     "node": ">=22.22.0"
+  },
+  "devDependencies": {
+    "exceljs": "^4.4.0"
   }
 }
