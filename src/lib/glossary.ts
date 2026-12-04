@@ -3,7 +3,7 @@ import { getCollection } from 'astro:content';
 import { createMarkdownProcessor } from '@astrojs/markdown-remark';
 import glossaryRaw from '../data/glossary.yaml?raw';
 import pendingRaw from '../data/glossary-pending.yaml?raw';
-import { remarkPlugins, rehypePlugins } from './markdown-plugins.mjs';
+import { gfm, remarkPlugins, rehypePlugins } from './markdown-plugins.mjs';
 import { GLOSSARY_CATEGORIES } from './glossary-meta.mjs';
 import { getAllPosts, postUrl } from './posts';
 
@@ -82,7 +82,7 @@ export async function loadGlossary() {
 // 본문(마크다운)과 패 표기는 글과 같은 규칙으로 그림이 됩니다 (플러그인 목록을 글과 같이 씀)
 let processor: Awaited<ReturnType<typeof createMarkdownProcessor>> | undefined;
 export async function renderMd(src: string) {
-  processor ??= await createMarkdownProcessor({ remarkPlugins, rehypePlugins } as any);
+  processor ??= await createMarkdownProcessor({ gfm, remarkPlugins, rehypePlugins } as any);
   return (await processor.render(src)).code;
 }
 
