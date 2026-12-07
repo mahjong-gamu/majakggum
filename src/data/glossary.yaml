@@ -1,4 +1,4 @@
-# 마작 용어 사전 — 묶음 1(90) + 묶음 2(62) + 묶음 3(25) + 묶음 4(35) + 고쿠잔(1) = 213개 (2026-12-03)
+# 마작 용어 사전 — 묶음 1(90) + 묶음 2(62) + 묶음 3(25) + 묶음 4(35) + 고쿠잔(1) + 협회 규정·룰(27) = 240개 (2026-12-07)
 # 원본: 프로젝트 문서 「용어 사전 묶음 1~4 초안」. 지금은 check: true(확인 필요) 항목이 없습니다.
 # 2026-11-15부터 이 파일이 용어 표기의 원본입니다(카드뉴스도 이 파일을 읽음). term = 확정 표기, ok = 함께 쓰는 표기(글에 써도 됨, 없으면 생략), aka = 다른 이름(찾기용, 글에 쓰지 않음).
 
@@ -150,6 +150,7 @@
 - id: kyotaku
   term: 공탁
   ja: 供託
+  ok: [공탁금]
   aka: [공탁봉]
   category: 진행·기본
   short: 리치 때 낸 1,000점 막대가 주인 없이 탁자에 남아 있는 것. 다음에 화료한 사람이 가져갑니다.
@@ -446,6 +447,162 @@
   related: [shupai, chinitsu, honitsu]
   sources:
     - https://mahjongsoul.yo-star.com/kr/classroom
+  check: false
+
+# ───────── 협회 규정·룰 추가: 진행·기본 (12/07) ─────────
+- id: tehai
+  term: 손패
+  ja: 手牌
+  aka: [수중패, 핸드]
+  category: 진행·기본
+  short: 자기 앞에 세워 둔 패. 기본 13장이고 깡을 할 때마다 1장씩 늘어납니다.
+  tiles: null
+  han: null
+  rule_note: null
+  detail: |
+    손패는 다른 사람에게 보이지 않게 세워 두는 내 패입니다. 기본은 13장이고, 쯔모하면 14장이 되었다가 1장을 버려 다시 13장이 됩니다.
+    깡을 하면 영상패를 1장 더 가져오므로 깡 하나마다 1장씩 늘어납니다(일본프로마작협회 경기규정 제4조). 치·퐁·깡으로 공개한 패는 후로패라고 따로 부릅니다.
+  related: [furohai, haipai, tahai-shohai]
+  sources:
+    - https://npm2001.com/about/regulations/
+  check: false
+
+- id: dahai
+  term: 타패
+  ja: 打牌
+  aka: [패 버리기, 버림]
+  category: 진행·기본
+  short: 손패에서 1장을 골라 강에 버리는 것.
+  tiles: null
+  han: null
+  rule_note: null
+  detail: |
+    쯔모한 뒤나 치·퐁한 뒤에 손패에서 1장을 강에 버리는 행동입니다. 버린 패는 버림패가 되고, 강에 닿은 순간부터 되돌릴 수 없습니다(일본프로마작협회 경기규정 제22조).
+    쯔모한 패를 그대로 버리면 쯔모기리, 손패에 있던 패를 버리면 테다시라고 합니다.
+  related: [sutehai, kawa, tsumogiri-tedashi]
+  sources:
+    - https://npm2001.com/about/regulations/
+  check: false
+
+- id: kaimon
+  term: 개문
+  ja: 開門
+  aka: [패산 가르기, 와레메]
+  category: 진행·기본
+  short: 주사위를 던져 패산의 어디서부터 패를 가져갈지 정하는 것.
+  tiles: null
+  han: null
+  rule_note: null
+  detail: |
+    국을 시작할 때 친이 주사위를 던지고, 나온 눈에 따라 패산을 가르는 자리를 정합니다. 이 자리에서 배패를 가져가고, 반대쪽 14장이 왕패가 됩니다.
+    일본프로마작협회는 개문 때 주사위를 한 번만 던집니다(경기규정 제13조). 개문 위치를 잘못 잡아도 친의 첫 타패 뒤라면 그대로 진행합니다.
+  related: [yama, wanpai, haipai]
+  sources:
+    - https://npm2001.com/about/regulations/
+  check: false
+
+- id: kari-ton-kari-oya
+  term: 가동 / 가친
+  ja: 仮東 / 仮親
+  aka: [임시 동, 임시 친]
+  category: 진행·기본
+  short: 자리와 첫 친(기가)을 정하는 과정에서 임시로 정하는 동 자리와 친.
+  tiles: null
+  han: null
+  rule_note: null
+  detail: |
+    일본프로마작협회는 자리를 정할 때 주사위로 먼저 **가동**(임시 동 자리)을 정하고, 그 사람이 다시 주사위를 던져 풍패를 뽑는 순서를 정합니다(경기규정 제10조).
+    자리가 정해지면 가동이 주사위를 던져 **가친**(임시 친)을 정하고, 가친이 다시 주사위를 던져 진짜 첫 친인 기가를 정합니다(제11조).
+  related: [chicha, oya-ko]
+  sources:
+    - https://npm2001.com/about/regulations/
+  check: false
+
+- id: rinchan
+  term: 윤장
+  ja: 輪荘
+  aka: [친 넘김, 친 이동]
+  category: 진행·기본
+  short: 친이 하가(오른쪽 사람)에게 넘어가는 것. 연장의 반대입니다.
+  tiles: null
+  han: null
+  rule_note: null
+  detail: |
+    친이 화료하지 못했거나 유국 때 노텐이면 친은 하가에게 넘어갑니다. 이것이 윤장입니다. 친이 계속 친을 맡는 것은 연장이라 합니다(일본프로마작협회 경기규정 제15조).
+  related: [renchan, oya-ko]
+  sources:
+    - https://npm2001.com/about/regulations/
+  check: false
+
+- id: shibari
+  term: 판 묶음
+  ja: 縛り
+  aka: [시바리, 1판 묶음, 이치한 시바리]
+  category: 진행·기본
+  short: 화료하려면 역이 몇 판 이상 있어야 한다는 조건. 보통은 상시 1판 묶음입니다.
+  tiles: null
+  han: null
+  rule_note: 일본프로마작협회는 상시 1판 묶음이고, 2판 묶음은 없습니다.
+  detail: |
+    역이 1판 이상 있어야 화료할 수 있는 조건을 **1판 묶음**이라 합니다. 도라는 역이 아니라서 도라만으로는 화료할 수 없습니다.
+    옛 룰에는 본장이 5본장 이상 쌓이면 2판이 필요한 **2판 묶음**도 있었지만, 지금 대부분의 룰과 일본프로마작협회 룰에는 없습니다(경기규정 제3조, 공식 룰 3번).
+  related: [yaku, han, dora]
+  sources:
+    - https://npm2001.com/about/regulations/
+    - https://npm2001.com/about/rule/
+  check: false
+
+- id: tsumibo
+  term: 본장봉
+  ja: 積み棒
+  ok: [100점봉]
+  aka: [본장 표시봉, 쓰미보]
+  category: 진행·기본
+  short: 본장 수를 보이려고 친이 자기 오른쪽 구석에 놓는 100점 막대.
+  tiles: null
+  han: null
+  rule_note: null
+  detail: |
+    연장이나 유국으로 본장이 쌓이면 친이 100점봉을 본장 수만큼 놓아 표시합니다. 1본장마다 화료 점수에 300점이 붙고, 자가 화료하면 본장봉은 없어집니다(일본프로마작협회 경기규정 제18조).
+  related: [honba, renchan, riichibo]
+  sources:
+    - https://npm2001.com/about/regulations/
+  check: false
+
+- id: agariyame
+  term: 아가리야메 / 텐파이야메
+  ja: アガリ止め / テンパイ止め
+  aka: [화료 그만두기, 텐파이 그만두기, 아가리 야메]
+  category: 진행·기본
+  short: 오라스에 1위인 친이 화료나 텐파이로 연장할 수 있을 때, 연장하지 않고 반장전을 끝내는 것.
+  tiles: null
+  han: null
+  rule_note: 일본프로마작협회 공식 룰은 아가리야메·텐파이야메가 없습니다.
+  detail: |
+    오라스에 친이 1위로 화료하거나 텐파이로 유국하면, 연장하지 않고 그대로 끝낼 수 있게 하는 룰입니다. 룰마다 있기도 하고 없기도 합니다.
+    일본프로마작협회는 친의 화료·텐파이를 언제나 연장으로 하고, 오라스에도 그만둘 수 없습니다(공식 룰 9번).
+  related: [orasu, renchan, oya-ko]
+  sources:
+    - https://npm2001.com/about/rule/
+  check: false
+
+- id: atozuke
+  term: 아토즈케
+  ja: 後付け / 先付け
+  ok: [사키즈케]
+  aka: [후즈케, 선부, 아토즈케 있음]
+  category: 진행·기본
+  short: 역이 정해지기 전에 먼저 울고, 나중에 역을 갖춰 화료하는 것.
+  tiles: null
+  han: null
+  rule_note: 일본프로마작협회 공식 룰은 같은 뜻을 「사키즈케(先付け) 있음」이라고 적습니다.
+  detail: |
+    역과 상관없는 몸통을 먼저 치·퐁해 두고, 나중에 역패를 퐁하거나 역패로 화료해 역을 갖추는 식입니다. 화료할 때 역이 1판 이상 있으면 되는 룰을 「아토즈케 있음」이라 하고, 쿠이탕까지 있는 룰을 흔히 「아리아리」라 합니다.
+    지역·시대에 따라 같은 것을 「사키즈케」라고도 부릅니다. 반대로 처음 울 때부터 역이 정해져 있어야 하는 룰은 「완전 사키즈케」라고 합니다.
+  related: [kuitan, furo, yaku, shibari]
+  sources:
+    - https://npm2001.com/about/rule/
+    - https://ja.wikid.org/%E9%BA%BB%E9%9B%80%E7%94%A8%E8%AA%9E%E4%B8%80%E8%A6%A7
   check: false
 
 # ───────── 손패 모양 ─────────
@@ -746,6 +903,23 @@
   related: [yukohai, burokku, koritsuhai, shanten]
   sources:
     - /study/discard-terminals-vs-honors/
+  check: false
+
+# ───────── 협회 규정·룰 추가: 손패 모양 (12/07) ─────────
+- id: minshuntsu
+  term: 밍슌쯔
+  ja: 明順子
+  aka: [밍슌, 후로 슌쯔]
+  category: 손패 모양
+  short: 치로 만들어 공개한 슌쯔.
+  tiles: "2^13p"
+  han: null
+  rule_note: null
+  detail: |
+    상가가 버린 패를 치해서 만든 슌쯔입니다. 치한 패를 옆으로 눕혀 놓습니다. 손안에서 만든 슌쯔와 달리 부는 붙지 않고, 멘젠이 깨집니다.
+  related: [shuntsu, chi, minko, furohai]
+  sources:
+    - https://npm2001.com/about/regulations/
   check: false
 
 # ───────── 대기 ─────────
@@ -1160,6 +1334,109 @@
     - https://gall.dcinside.com/majak/539221
   check: false
 
+# ───────── 협회 규정·룰 추가: 행동 (12/07) ─────────
+- id: furohai
+  term: 후로패 / 후로 방법
+  ja: 副露牌 / 副露法
+  aka: [운 패, 후로 놓는 법]
+  category: 행동
+  short: 치·퐁·깡으로 공개해 자기 오른쪽에 놓은 패와, 그 패를 놓는 방법.
+  tiles: "2^13p"
+  han: null
+  rule_note: null
+  detail: |
+    치·퐁·깡으로 가져와 공개한 패를 후로패라 합니다. 가져온 패를 옆으로 눕혀, 누구에게서 가져왔는지 보이게 놓습니다. 상가에게서 가져오면 왼쪽, 대면이면 가운데, 하가면 오른쪽 패를 눕힙니다.
+    안깡은 공개해도 후로패가 아닙니다(일본프로마작협회 경기규정 제31조).
+  related: [furo, chi, pon, kan, minshuntsu]
+  sources:
+    - https://npm2001.com/about/regulations/
+  check: false
+
+- id: agari-hoki
+  term: 화료 포기
+  ja: アガリ放棄
+  aka: [화료 금지, 아가리 호키]
+  category: 행동
+  short: 반칙의 벌로, 그 국에서 화료·치·퐁·깡·리치를 할 수 없게 되는 것.
+  tiles: null
+  han: null
+  rule_note: 일본프로마작협회는 화료 포기한 사람을 유국 때 노텐으로 취급합니다.
+  detail: |
+    다패·소패, 선쯔모, 공행위, 잘못된 행위, 쿠이카에 같은 반칙을 하면 화료 포기가 됩니다. 그 국에서는 패를 계속 가져오고 버리기만 하고, 치·퐁·깡·리치·텐파이 선언을 할 수 없습니다. 이를 어기면 촌보가 됩니다(일본프로마작협회 경기규정 제46조).
+  related: [chonbo, tahai-shohai, sakizumo, kara-koi, saku-koi, kuikae]
+  sources:
+    - https://npm2001.com/about/regulations/
+    - https://npm2001.com/about/rule/
+  check: false
+
+- id: sakizumo
+  term: 선쯔모
+  ja: 先ヅモ
+  aka: [앞쯔모, 먼저 쯔모]
+  category: 행동
+  short: 앞사람이 버린 패에 치·퐁·론이 없는지 확인하기 전에 패산에서 패를 가져오는 반칙.
+  tiles: null
+  han: null
+  rule_note: null
+  detail: |
+    쯔모는 상가의 버림패에 퐁·깡·론이 없는 것을 확인한 뒤에 해야 합니다. 그 전에 패산에 손을 대면 선쯔모입니다. 일본프로마작협회는 다른 대국자 3명이 선쯔모로 보고 지적하면 화료 포기로 합니다(경기규정 제21조·제48조).
+  related: [tsumo, agari-hoki]
+  sources:
+    - https://npm2001.com/about/regulations/
+  check: false
+
+- id: kara-koi
+  term: 공행위
+  ja: 空行為
+  ok: [공치, 공퐁, 공깡]
+  aka: [헛치, 헛퐁, 헛깡, 카라치]
+  category: 행동
+  short: 「치」「퐁」「깡」이라고 말만 하고 실제로는 하지 않는 반칙.
+  tiles: null
+  han: null
+  rule_note: null
+  detail: |
+    발성만 하고 그 행동을 하지 않으면 공행위입니다. 치는 공치, 퐁은 공퐁, 깡은 공깡이라 합니다. 일본프로마작협회는 공행위를 화료 포기로 합니다(경기규정 제49조, 공식 룰 20번).
+    다른 사람이 더 우선하는 퐁·론과 동시에 발성해 치를 못 하게 된 경우는 공치가 아닙니다(경기규정 제27조).
+  related: [chi, pon, kan, agari-hoki, saku-koi]
+  sources:
+    - https://npm2001.com/about/regulations/
+    - https://npm2001.com/about/rule/
+  check: false
+
+- id: saku-koi
+  term: 잘못된 행위
+  ja: 錯行為
+  ok: [잘못된 치, 잘못된 퐁, 잘못된 깡]
+  aka: [착치, 착퐁, 착깡, 오치, 착행위]
+  category: 행동
+  short: 몸통이 되지 않는 패로 치·퐁·깡을 해서 내놓는 반칙.
+  tiles: null
+  han: null
+  rule_note: null
+  detail: |
+    슌쯔가 되지 않는데 슌쯔로 내놓는 것을 잘못된 치라 하고, 퐁·깡도 마찬가지입니다. 타패하기 전이라면 바로잡을 수 있지만, 그 뒤에는 화료 포기가 됩니다(일본프로마작협회 경기규정 제50조).
+  related: [chi, pon, kan, agari-hoki, kara-koi]
+  sources:
+    - https://npm2001.com/about/regulations/
+  check: false
+
+- id: tahai-shohai
+  term: 다패 / 소패
+  ja: 多牌 / 少牌
+  aka: [패 초과, 패 부족, 타하이, 쇼하이]
+  category: 행동
+  short: 손패가 정해진 장수보다 많거나(다패) 적은(소패) 상태.
+  tiles: null
+  han: null
+  rule_note: null
+  detail: |
+    깡이 없을 때 손패가 14장 이상이면 다패, 12장 이하이면 소패입니다. 쯔모를 두 번 하거나 버리는 것을 잊으면 생깁니다. 일본프로마작협회는 화료 포기로 합니다(경기규정 제47조).
+  related: [tehai, agari-hoki]
+  sources:
+    - https://npm2001.com/about/regulations/
+  check: false
+
 # ───────── 유국 ─────────
 - id: ryukyoku
   term: 유국
@@ -1323,6 +1600,41 @@
   sources:
     - https://mahjongsoul.yo-star.com/kr/classroom
     - /study/rules-mahjongsoul-vs-pro/
+  check: false
+
+# ───────── 협회 규정·룰 추가: 유국 (12/07) ─────────
+- id: heikyoku
+  term: 평국
+  ja: 平局
+  aka: [일반 유국]
+  category: 유국
+  short: 마지막 패(하저패)까지 아무도 화료하지 못하고 끝난 유국.
+  tiles: null
+  han: null
+  rule_note: null
+  detail: |
+    일본프로마작협회 경기규정은 하저패에 론이 없이 끝난 국을 유국이라 하고, 이를 평국이라고도 부릅니다(제16조). 도중 유국과 구별하는 말입니다.
+  related: [ryukyoku, haiteihai-hoteihai, tochu-ryukyoku]
+  sources:
+    - https://npm2001.com/about/regulations/
+  check: false
+
+- id: toriron
+  term: 트리플론
+  ja: 三家和
+  aka: [삼가화, 세 집 론]
+  category: 유국
+  short: 한 사람이 버린 패에 세 사람이 동시에 론하는 것.
+  tiles: null
+  han: null
+  rule_note: 일본프로마작협회는 더블론·트리플론 없이 한 사람만 화료합니다.
+  detail: |
+    세 사람이 같은 패로 론하는 것을 트리플론이라 합니다. 룰에 따라 세 사람 모두 화료하거나, 유국(도중 유국)으로 하거나, 한 사람만 화료(머리치기)로 합니다.
+    일본프로마작협회는 방총한 사람에게서 차례가 가까운 사람 한 명만 화료합니다(공식 룰 15번, 경기규정 제33조).
+  related: [daburon, ron, tochu-ryukyoku]
+  sources:
+    - https://npm2001.com/about/rule/
+    - https://npm2001.com/about/regulations/
   check: false
 
 # ───────── 11/13 추가 (마작껌 결정) ─────────
@@ -2395,6 +2707,41 @@
     - https://m-league.jp/about/
     - https://game8.jp/jantama/666322
   check: false
+
+# ───────── 협회 규정·룰 추가: 역 (12/07) ─────────
+- id: kuisagari
+  term: 쿠이사가리
+  ja: 喰い下がり
+  aka: [후로 감소, 판 내림]
+  category: 역
+  short: 후로하면 역의 판수가 1판 줄어드는 것.
+  tiles: null
+  han: null
+  rule_note: null
+  detail: |
+    삼색동순·일기통관·찬타는 후로하면 2판에서 1판으로, 혼일색·준찬타는 3판에서 2판으로, 청일색은 6판에서 5판으로 줄어듭니다. 이것을 쿠이사가리라고 합니다.
+    리치·멘젠쯔모·핑후·이페코처럼 아예 후로하면 안 되는 역도 있습니다.
+  related: [furo, menzen, sanshoku-dojun, ikkitsukan, chanta, honitsu, junchan, chinitsu]
+  sources:
+    - https://npm2001.com/about/regulations/
+  check: false
+
+- id: renho
+  term: 인화
+  ja: 人和
+  aka: [렌호]
+  category: 역
+  short: 자가 첫 쯔모 전에, 다른 사람의 첫 차례 버림패로 론 화료하는 옛 역.
+  tiles: null
+  han: null
+  rule_note: 일본프로마작협회 공식 룰에는 인화가 없습니다.
+  detail: |
+    자가 자기 첫 쯔모를 하기 전에, 아무도 울지 않은 첫 바퀴에서 론 화료하면 인화입니다. 룰에 따라 역만이나 만관으로 쳤지만, 지금 대부분의 대회 룰에서는 없는 역입니다(일본프로마작협회 공식 룰 8번).
+  related: [tenho, chiho, yakuman]
+  sources:
+    - https://npm2001.com/about/rule/
+  check: false
+
 # ───────── 점수: 도라 ─────────
 - id: dora
   term: 도라
@@ -2625,6 +2972,7 @@
 - id: daburu-yakuman
   term: 더블 역만
   ja: ダブル役満
+  ok: [트리플 역만]
   aka: [더블역만, 이배 역만]
   category: 점수
   short: 역만 점수의 2배(자 64,000 · 친 96,000)를 받는 화료.
@@ -2767,6 +3115,122 @@
   sources:
     - https://m-league.jp/about/
     - /study/rules-mahjongsoul-vs-pro/
+  check: false
+
+# ───────── 협회 규정·룰 추가: 점수 (12/07) ─────────
+- id: hondora
+  term: 본도라
+  ja: 本ドラ
+  aka: [겉도라, 표도라]
+  category: 점수
+  short: 국을 시작할 때 처음 뒤집는 도라 표시패로 정해지는 도라.
+  tiles: null
+  han: null
+  rule_note: null
+  detail: |
+    배패가 끝나면 왕패에서 도라 표시패 1장을 뒤집고, 그다음 패가 도라가 됩니다. 이 처음 도라를 깡도라·뒷도라와 구별해 본도라라고 부릅니다(일본프로마작협회 경기규정 제9조).
+  related: [dora, dora-hyojihai, kandora, uradora]
+  sources:
+    - https://npm2001.com/about/regulations/
+  check: false
+
+- id: bazoro
+  term: 바조로
+  ja: 場ゾロ
+  aka: [장조로, 바닥판, 기본판]
+  category: 점수
+  short: 점수 계산 때 모든 화료에 기본으로 더하는 2판.
+  tiles: null
+  han: null
+  rule_note: null
+  detail: |
+    옛 점수 계산법에서는 화료한 역의 판수에 항상 2판을 더해 계산했습니다. 이 2판을 바조로라고 합니다. 일본프로마작협회 경기규정은 지금도 이 방식으로 적혀 있어서, 만관을 「30부 이상 6판」처럼 씁니다(제43조·제45조).
+    흔히 쓰는 판수와는 2만큼 차이가 나서, 이 규정의 6판은 흔히 말하는 4판입니다.
+  related: [han, fu, kihonten, mangan]
+  sources:
+    - https://npm2001.com/about/regulations/
+  check: false
+
+- id: futei
+  term: 기본부
+  ja: 副底
+  aka: [부저, 후테이]
+  category: 점수
+  short: 모든 화료에 기본으로 붙는 20부.
+  tiles: null
+  han: null
+  rule_note: null
+  detail: |
+    부 계산은 기본부 20부에서 시작합니다. 여기에 멘젠 론 가산부(10부), 대기에 따른 부, 몸통에 따른 부분부, 쯔모부(2부)를 더하고 1의 자리를 올립니다(일본프로마작협회 경기규정 제42조).
+  related: [fu, menzen-ron-kafu, bubunfu]
+  sources:
+    - https://npm2001.com/about/regulations/
+  check: false
+
+- id: menzen-ron-kafu
+  term: 멘젠 론 가산부
+  ja: 門前清栄和加符
+  aka: [멘젠 론 10부, 멘젠가부]
+  category: 점수
+  short: 멘젠으로 론 화료하면 더하는 10부.
+  tiles: null
+  han: null
+  rule_note: null
+  detail: |
+    후로하지 않은 손패로 론 화료하면 기본부 20부에 10부를 더합니다. 그래서 멘젠 론 핑후는 30부가 됩니다(일본프로마작협회 경기규정 제42조).
+  related: [fu, futei, menzen, ron, pinfu]
+  sources:
+    - https://npm2001.com/about/regulations/
+  check: false
+
+- id: bubunfu
+  term: 부분부
+  ja: 部分符
+  aka: [몸통부, 조합부]
+  category: 점수
+  short: 커쯔·깡쯔·역패 머리처럼 몸통과 머리의 모양에 따라 붙는 부.
+  tiles: null
+  han: null
+  rule_note: null
+  detail: |
+    중장패 밍커 2부, 노두패·자패 밍커 4부처럼 몸통 종류에 따라 붙는 부입니다. 안커는 밍커의 2배, 깡쯔는 커쯔의 4배이고, 역패 머리는 2부입니다(일본프로마작협회 경기규정 제42조).
+  related: [fu, futei, minko, anko, kantsu, janto]
+  sources:
+    - https://npm2001.com/about/regulations/
+  check: false
+
+- id: kihonten
+  term: 기본점
+  ja: 基本点
+  aka: [기초점, 기본 점수]
+  category: 점수
+  short: 부에 2의 판수 제곱을 곱해 얻는 점수. 자가 내는 몫의 기준입니다.
+  tiles: null
+  han: null
+  rule_note: null
+  detail: |
+    부 × 2^(판수)로 기본점을 구합니다. 쯔모 화료면 자는 기본점, 친은 기본점의 2배를 내고, 론 화료면 방총한 사람이 세 집 몫을 모두 냅니다. 10의 자리는 100의 자리로 올립니다(일본프로마작협회 경기규정 제44조, 바조로 2판 포함).
+  related: [fu, han, bazoro, ikka-sanka]
+  sources:
+    - https://npm2001.com/about/regulations/
+  check: false
+
+- id: ikka-sanka
+  term: 일가포 / 삼가포
+  ja: 一家包 / 三家包
+  aka: [한 집 부담, 세 집 부담]
+  category: 점수
+  short: 론 화료 점수를 방총한 한 사람이 다 내는 것(일가포)과, 쯔모 화료 점수를 세 사람이 나눠 내는 것(삼가포).
+  tiles: null
+  han: null
+  rule_note: null
+  detail: |
+    론 화료는 방총한 사람이 혼자 세 집 몫을 모두 내므로 일가포, 쯔모 화료는 나머지 세 사람이 각자 몫을 내므로 삼가포라고 합니다(일본프로마작협회 경기규정 제44조).
+    일본프로마작협회는 영상개화도 쯔모 화료(삼가포)로 하고 쯔모 2부를 줍니다(공식 룰 16번).
+  related: [ron, tsumo, hoju, kihonten, sekinin-barai]
+  sources:
+    - https://npm2001.com/about/regulations/
+    - https://npm2001.com/about/rule/
   check: false
 
 # ═════════ 묶음 3 — 수비·전략 25개 (2026-11-14 확정, 마작껌 확인) ═════════
