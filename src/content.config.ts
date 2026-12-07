@@ -7,7 +7,7 @@ import { z } from 'astro/zod';
 // 모든 게시판 공통 항목
 const base = {
   title: z.string(),
-  date: z.coerce.date(),
+  date: z.coerce.date(), // 게시 날짜(사이트에 보이는 날짜·정렬 기준)
   excerpt: z.string(), // 목록·홈 카드에 보이는 한두 줄 요약
   meta: z.string().optional(), // 날짜 옆에 붙는 짧은 정보 (예: "옥탁 반장전 · 2위")
   cover: z.string().optional(), // 대표 이미지 경로 (예: /images/visits/abc.jpg)
@@ -69,6 +69,7 @@ const reviews = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/reviews' }),
   schema: z.object({
     ...base,
+    played: z.coerce.date().optional(), // 대국 날짜 — 없으면 date
     hand: z.string().optional(), // 카드에 보일 대표 손패
     majsoul: z.string().optional(), // 작혼 패보 링크
     mortal: z.string().optional(), // Mortal 리뷰 원본 링크

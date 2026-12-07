@@ -39,7 +39,7 @@ const hasBody = Boolean(entry.body && entry.body.trim());
       <a class="back" href={`/${key}/`}>← {board.label} 목록</a>
       <div class="meta">
         <span class="chip" style={`background:${board.tint};color:${board.ink}`}>{board.label}</span>
-        <span class="date">{formatDate(d.date)}{d.meta && ` · ${d.meta}`}</span>
+        <span class="date">{formatDate(d.date)}{d.meta && ` · ${d.meta}`}{key === 'reviews' && ` · 대국 날짜 ${formatDate(d.played ?? d.date)}`}</span>
       </div>
       <h1 class="display">{d.title}</h1>
       {d.tags?.length > 0 && (
