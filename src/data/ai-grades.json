@@ -1,7 +1,12 @@
 {
-  "updatedAt": "2026-12-03",
+  "updatedAt": "2026-12-07",
   "model": "제니스 1.0",
   "games": [
-    {"no":501,"date":"2026-12-03","grade":"A","points":76,"match":67.86,"bad":3.57}
+    {"no":501,"date":"2026-12-03","grade":"A","points":76,"match":67.86,"bad":3.57},
+    {"no":502,"date":"2026-12-03","grade":"B","points":70,"match":66.67,"bad":3.03},
+    {"no":503,"date":"2026-12-03","grade":"S-","points":85,"match":78.36,"bad":1.49},
+    {"no":504,"date":"2026-12-04","grade":"S-","points":84,"match":79.1,"bad":3.28},
+    {"no":505,"date":"2026-12-04","grade":"A","points":74,"match":73.39,"bad":4.59},
+    {"no":506,"date":"2026-12-05","grade":"B","points":66,"match":66.67,"bad":4.85}
   ]
 }
