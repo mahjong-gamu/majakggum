@@ -26,3 +26,19 @@ export async function getAllPosts() {
 export function postUrl(board: string, id: string) {
   return `/${board}/${id}/`;
 }
+
+// 연재: 공부 글 머리말의 series 가 같은 글을 seriesOrder 순서로 (공개된 글만)
+export async function getSeriesPosts(name: string) {
+  const posts = await getBoardPosts('study');
+  return posts.filter(({ entry }) => (entry.data as any).series === name).sort((a, b) => ((a.entry.data as any).seriesOrder ?? 0) - ((b.entry.data as any).seriesOrder ?? 0));
+}
+
+// 연재 목차 페이지 정보 (src/content/series/<이름>.md) — 없으면 undefined
+export async function getSeriesInfo(name: string) {
+  const list = await getCollection('series', ({ data }) => !data.draft);
+  return list.find((e) => e.id === name);
+}
+
+export function seriesUrl(name: string) {
+  return `/study/${name}/`;
+}

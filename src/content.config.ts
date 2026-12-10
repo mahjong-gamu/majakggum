@@ -157,10 +157,30 @@ const glossary = defineCollection({
     .strict(),
 });
 
+// 공부 게시판: 공통 항목 + 연재 묶음
+const study = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/study' }),
+  schema: z.object({
+    ...base,
+    series: z.string().optional(), // 연재 이름 (src/content/series/<이름>.md 와 같게, 예: riichi-101)
+    seriesOrder: z.number().int().optional(), // 연재 안 순서 (1부터) — 이전/다음 글이 이 순서로 나옴
+  }),
+});
+
+// 연재 목차 페이지 (src/content/series/<이름>.md → /study/<이름>/). 게시판 목록·메인·RSS·이전/다음 글에는 안 나옴
+const series = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/series' }),
+  schema: z.object({
+    ...base,
+    label: z.string(), // 연재 글 위 표시에 쓰는 이름 (예: 리치 마작 입문 연재)
+  }),
+});
+
 export const collections = {
   glossary,
   reviews,
-  study: simple('study'),
+  study,
+  series,
   visits: simple('visits'),
   news: simple('news'),
 };

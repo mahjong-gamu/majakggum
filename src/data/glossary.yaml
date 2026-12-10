@@ -954,7 +954,7 @@
     `3p` 나 `7p` 가 오면 `346p`·`467p` 가 되어 양면(`34p`·`67p`)으로 바꿀 수 있는지도 함께 봅니다.
   related: [tatsu, ryanmen, penchan, gukei]
   sources:
-    - /study/riichi-101-7/
+    - /study/riichi-101-13/
     - /study/discard-terminals-vs-honors/
   check: false
 
@@ -971,7 +971,7 @@
     `12m` 은 `3m`, `89m` 은 `7m` 한 종류만 기다립니다. 1·9 쪽이 막혀서 양면이 될 수 없는 모양이라 간짱보다도 바뀌기 어렵습니다. 변짱으로 화료하면 부가 2부 붙습니다.
   related: [tatsu, kanchan, ryanmen, gukei]
   sources:
-    - /study/riichi-101-7/
+    - /study/riichi-101-13/
     - /study/honitsu-or-not/
   check: false
 
@@ -1007,7 +1007,7 @@
   related: [janto, nobetan, shanpon, suanko-tanki]
   sources:
     - https://mahjongsoul.yo-star.com/kr/classroom
-    - /study/riichi-101-7/
+    - /study/riichi-101-13/
   check: false
 
 - id: nobetan
@@ -1045,7 +1045,7 @@
   related: [tenpai, ron, tsumo, riichi]
   sources:
     - https://m-league.jp/about/
-    - /study/riichi-101-6/
+    - /study/riichi-101-7/
   check: false
 
 # ───────── 행동 ─────────
@@ -1082,7 +1082,7 @@
   related: [tsumo, agari, hoju, furiten, daburon]
   sources:
     - https://m-league.jp/about/
-    - /study/riichi-101-6/
+    - /study/riichi-101-7/
   check: false
 
 - id: agari
@@ -1298,7 +1298,7 @@
     방총이 얼마나 적은지(방총률)는 실력을 재는 지표로도 많이 씁니다.
   related: [ron, anzenhai, betaori]
   sources:
-    - /study/riichi-101-6/
+    - /study/riichi-101-7/
   check: false
 
 - id: chokugeki
@@ -1314,7 +1314,7 @@
     론하면 점수를 방총한 사람이 혼자 내므로, 다투는 상대에게서 직접 론하면 내 점수가 오르는 만큼 상대 점수가 내려가, 점수 차이가 화료 점수의 두 배만큼 움직입니다. 오라스에 「○○에게 직격이면 역전, 쯔모나 다른 사람에게서는 안 됨」 같은 상황이 자주 나옵니다.
   related: [ron, orasu]
   sources:
-    - /study/riichi-101-6/
+    - /study/riichi-101-7/
   check: false
 
 - id: sensei-okkake-riichi
@@ -1707,7 +1707,7 @@
   related: [yama, haitei, hotei, kan]
   sources:
     - https://m-league.jp/about/
-    - /study/riichi-101-8/
+    - /study/riichi-101-19/
   check: false
 
 - id: minko
@@ -1724,7 +1724,7 @@
     산안커·스안커는 밍커를 세지 않으므로, 샤보를 론으로 화료하면 안커가 하나 줄어드는 점을 조심합니다.
   related: [anko, kotsu, pon, shanpon]
   sources:
-    - /study/riichi-101-7/
+    - /study/riichi-101-13/
   check: false
 
 - id: agarikei
@@ -1815,7 +1815,7 @@
   related: [furiten, ron, orasu, riichi]
   sources:
     - https://m-league.jp/about/
-    - /study/riichi-101-6/
+    - /study/riichi-101-7/
   check: false
 
 - id: kuikae
@@ -1921,7 +1921,7 @@
   related: [ryanmen, nobetan, furiten, agarihai-machihai]
   sources:
     - /study/discard-terminals-vs-honors/
-    - /study/riichi-101-6/
+    - /study/riichi-101-7/
   check: false
 
 # ═════════ 묶음 2 — 역·점수 62개 (2026-11-14 확정, 마작껌 확인) ═════════
@@ -1947,7 +1947,7 @@
     - https://mahjongsoul.yo-star.com/kr/classroom
     - https://m-league.jp/about/
     - /study/riichi-101-5/
-    - /study/riichi-101-8/
+    - /study/riichi-101-19/
   check: false
 
 - id: yakuman
@@ -1967,7 +1967,7 @@
   sources:
     - https://m-league.jp/about/
     - https://mahjongsoul.yo-star.com/kr/classroom
-    - /study/riichi-101-8/
+    - /study/riichi-101-19/
   check: false
 
 # ───────── 역: 1판 ─────────
@@ -2103,7 +2103,7 @@
   related: [tanyao, furo, chi, pon]
   sources:
     - https://m-league.jp/about/
-    - /study/riichi-101-8/
+    - /study/riichi-101-19/
   check: false
 
 - id: iipeko
@@ -2121,7 +2121,7 @@
   related: [ryanpeko, shuntsu, menzen, chitoitsu]
   sources:
     - https://mahjongsoul.yo-star.com/kr/classroom
-    - /study/riichi-101-8/
+    - /study/riichi-101-19/
   check: false
 
 - id: haitei
@@ -2245,7 +2245,7 @@
   related: [kotsu, pon, sananko, suanko, honroto]
   sources:
     - https://mahjongsoul.yo-star.com/kr/classroom
-    - /study/riichi-101-8/
+    - /study/riichi-101-19/
   check: false
 
 - id: sananko
@@ -2263,7 +2263,7 @@
   related: [anko, minko, suanko, toitoi, shanpon]
   sources:
     - https://mahjongsoul.yo-star.com/kr/classroom
-    - /study/riichi-101-8/
+    - /study/riichi-101-19/
   check: false
 
 - id: sanshoku-doko
@@ -2280,7 +2280,7 @@
   related: [sanshoku-dojun, kotsu, toitoi, manzu-pinzu-sozu]
   sources:
     - https://mahjongsoul.yo-star.com/kr/classroom
-    - /study/riichi-101-8/
+    - /study/riichi-101-19/
   check: false
 
 - id: sankantsu
@@ -2298,7 +2298,7 @@
   related: [kantsu, kan, sukantsu, toitoi]
   sources:
     - https://mahjongsoul.yo-star.com/kr/classroom
-    - /study/riichi-101-8/
+    - /study/riichi-101-19/
   check: false
 
 - id: shosangen
@@ -2316,7 +2316,7 @@
   related: [sangenpai, yakuhai, daisangen]
   sources:
     - https://mahjongsoul.yo-star.com/kr/classroom
-    - /study/riichi-101-8/
+    - /study/riichi-101-19/
   check: false
 
 - id: honroto
@@ -2334,7 +2334,7 @@
   related: [rotohai-chunchanpai, yaochuhai, toitoi, chitoitsu, chinroto, chanta]
   sources:
     - https://mahjongsoul.yo-star.com/kr/classroom
-    - /study/riichi-101-8/
+    - /study/riichi-101-19/
   check: false
 
 - id: sanshoku-dojun
@@ -2353,7 +2353,7 @@
   sources:
     - https://mahjongsoul.yo-star.com/kr/classroom
     - https://m-league.jp/about/
-    - /study/riichi-101-8/
+    - /study/riichi-101-19/
   check: false
 
 - id: ikkitsukan
@@ -2372,7 +2372,7 @@
   sources:
     - https://mahjongsoul.yo-star.com/kr/classroom
     - https://m-league.jp/about/
-    - /study/riichi-101-8/
+    - /study/riichi-101-19/
   check: false
 
 - id: chanta
@@ -2391,7 +2391,7 @@
   sources:
     - https://mahjongsoul.yo-star.com/kr/classroom
     - https://m-league.jp/about/
-    - /study/riichi-101-8/
+    - /study/riichi-101-19/
   check: false
 
 - id: chitoitsu
@@ -2430,7 +2430,7 @@
   related: [iipeko, chitoitsu, menzen]
   sources:
     - https://mahjongsoul.yo-star.com/kr/classroom
-    - /study/riichi-101-8/
+    - /study/riichi-101-19/
   check: false
 
 - id: honitsu
@@ -2468,7 +2468,7 @@
   sources:
     - https://mahjongsoul.yo-star.com/kr/classroom
     - https://m-league.jp/about/
-    - /study/riichi-101-8/
+    - /study/riichi-101-19/
   check: false
 
 - id: chinitsu
@@ -2837,7 +2837,7 @@
   related: [fu, yaku, dora, mangan, haneman]
   sources:
     - https://m-league.jp/about/
-    - /study/riichi-101-7/
+    - /study/riichi-101-13/
   check: false
 
 - id: fu
@@ -2860,7 +2860,7 @@
   related: [han, pinfu, chitoitsu, anko, minko, kantsu, janto]
   sources:
     - https://m-league.jp/about/
-    - /study/riichi-101-7/
+    - /study/riichi-101-13/
   check: false
 
 - id: mangan
@@ -2879,7 +2879,7 @@
   related: [haneman, baiman, kiriage-mangan, han, nagashi-mangan]
   sources:
     - https://m-league.jp/about/
-    - /study/riichi-101-7/
+    - /study/riichi-101-13/
   check: false
 
 - id: haneman
@@ -2896,7 +2896,7 @@
   related: [mangan, baiman, han, chinitsu]
   sources:
     - https://m-league.jp/about/
-    - /study/riichi-101-7/
+    - /study/riichi-101-13/
   check: false
 
 - id: baiman
@@ -2913,7 +2913,7 @@
   related: [haneman, sanbaiman, mangan, han]
   sources:
     - https://m-league.jp/about/
-    - /study/riichi-101-7/
+    - /study/riichi-101-13/
   check: false
 
 - id: sanbaiman
@@ -3257,7 +3257,7 @@
   sources:
     - https://gall.dcinside.com/board/view/?id=majak&no=891380
     - https://namu.wiki/w/%EB%A6%AC%EC%B9%98%EB%A7%88%EC%9E%91/%EC%9A%A9%EC%96%B4
-    - /study/riichi-101-6/
+    - /study/riichi-101-7/
   check: false
 
 - id: genbutsu
@@ -3277,7 +3277,7 @@
   sources:
     - https://m-league.jp/about/
     - https://gall.dcinside.com/mgallery/board/view/?id=riichimahjong&no=121
-    - /study/riichi-101-6/
+    - /study/riichi-101-7/
   check: false
 
 - id: suji

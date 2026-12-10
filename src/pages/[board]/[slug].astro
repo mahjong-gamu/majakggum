@@ -5,28 +5,66 @@ import ReviewDetail from '../../components/ReviewDetail.astro';
 import Comments from '../../components/Comments.astro';
 import PostCard from '../../components/PostCard.astro';
 import { BOARDS, getBoard, formatDate } from '../../lib/boards';
-import { getBoardPosts } from '../../lib/posts';
+import { getBoardPosts, getSeriesInfo, seriesUrl } from '../../lib/posts';
 
 export async function getStaticPaths() {
   const paths = [];
   for (const b of BOARDS) {
     const posts = await getBoardPosts(b.key); // 최신순
+    // 연재 묶음 (공부 글 머리말 series): 연재 이름 → seriesOrder 순서 글 목록
+    const seriesOf = (e: any) => e.data.series as string | undefined;
+    const seriesLists = new Map<string, any[]>();
+    for (const { entry } of posts) {
+      const s = seriesOf(entry);
+      if (s) seriesLists.set(s, [...(seriesLists.get(s) ?? []), entry]);
+    }
+    for (const list of seriesLists.values()) list.sort((a, b) => (a.data.seriesOrder ?? 0) - (b.data.seriesOrder ?? 0));
+    const seriesInfo = new Map<string, any>();
+    for (const s of seriesLists.keys()) seriesInfo.set(s, await getSeriesInfo(s));
+
     posts.forEach(({ entry }, i) => {
-      // 이전 글 = 더 오래된 글, 다음 글 = 더 최근 글
-      const older = posts[i + 1]?.entry, newer = posts[i - 1]?.entry;
-      // 함께 볼 글: 같은 분류(뉴스는 meta 의 마지막 칸)를 먼저, 모자라면 같은 게시판의 가까운 글로 3개
+      const sname = seriesOf(entry);
+      const slist = sname ? seriesLists.get(sname)! : undefined;
+      const info = sname ? seriesInfo.get(sname) : undefined;
+      let older: any, newer: any, series: any;
+      if (slist) {
+        // 연재 글: 이전 = 앞 편, 다음 = 뒤 편. 첫 편의 이전·마지막 편의 다음 자리에는 연재 목차
+        const k = slist.indexOf(entry);
+        const toc = info ? { url: seriesUrl(sname!), title: info.data.title, toc: true } : undefined;
+        older = slist[k - 1] ?? toc;
+        newer = slist[k + 1] ?? toc;
+        series = { name: sname, label: info?.data.label ?? sname, url: info ? seriesUrl(sname!) : undefined, n: k + 1, total: slist.length };
+      } else {
+        // 이전 글 = 더 오래된 글, 다음 글 = 더 최근 글 (연재 글도 날짜 순에 함께 들어감)
+        older = posts[i + 1]?.entry;
+        newer = posts[i - 1]?.entry;
+      }
+      // 함께 볼 글: 같은 분류(뉴스는 meta 의 마지막 칸)를 먼저, 모자라면 같은 게시판의 가까운 글로 3개.
+      // 연재 글끼리만 계속 나오지 않게, 같은 연재 글은 빼고 다른 연재 글도 한 편까지만 넣습니다.
       const cat = (e: any) => (e.data.meta || '').split('·').pop().trim();
-      const others = posts.filter(({ entry: e }) => e !== entry && e !== older && e !== newer).map((p) => p.entry);
+      const others = posts.filter(({ entry: e }) => e !== entry && e !== older && e !== newer && !(sname && seriesOf(e) === sname)).map((p) => p.entry);
       const same = cat(entry) ? others.filter((e) => cat(e) === cat(entry)) : [];
       const near = others.slice().sort((a, b) => Math.abs(a.data.date - entry.data.date) - Math.abs(b.data.date - entry.data.date));
-      const related = [...new Set([...same, ...near])].slice(0, 3);
-      paths.push({ params: { board: b.key, slug: entry.id }, props: { entry, older, newer, related } });
+      const seen = new Set<string>();
+      const related = [...new Set([...same, ...near])]
+        .filter((e) => {
+          const s = seriesOf(e);
+          if (!s) return true;
+          if (seen.has(s)) return false;
+          seen.add(s);
+          return true;
+        })
+        .slice(0, 3);
+      paths.push({ params: { board: b.key, slug: entry.id }, props: { entry, older, newer, related, series } });
     });
   }
   return paths;
 }
 
-const { entry, older, newer, related } = Astro.props as any;
+const { entry, older, newer, related, series } = Astro.props as any;
+// 이전/다음 칸: 글이면 그 글 주소, 연재 목차면 목차 주소
+const pnUrl = (x: any) => (x.toc ? x.url : `/${key}/${x.id}/`);
+const pnTitle = (x: any) => (x.toc ? x.title : x.data.title);
 const key = Astro.params.board as string;
 const board = getBoard(key);
 const d = entry.data;
@@ -41,6 +79,13 @@ const hasBody = Boolean(entry.body && entry.body.trim());
         <span class="chip" style={`background:${board.tint};color:${board.ink}`}>{board.label}</span>
         <span class="date">{formatDate(d.date)}{d.meta && ` · ${d.meta}`}{key === 'reviews' && ` · 대국 날짜 ${formatDate(d.played ?? d.date)}`}</span>
       </div>
+      {series && (
+        <p class="series">
+          <span class="series__name">{series.label}</span>
+          <span class="series__no digits"><strong>{series.n}</strong>/{series.total}</span>
+          {series.url && <a class="series__toc" href={series.url}>목차 보기 →</a>}
+        </p>
+      )}
       <h1 class="display">{d.title}</h1>
       {d.tags?.length > 0 && (
         <ul class="tags" aria-label="태그">
@@ -88,10 +133,10 @@ const hasBody = Boolean(entry.body && entry.body.trim());
     {(older || newer) && (
       <nav class="pn" aria-label="이전 글·다음 글">
         {older ? (
-          <a class="pn__a" href={`/${key}/${older.id}/`}><span class="pn__dir">← 이전 글</span><span class="pn__title">{older.data.title}</span></a>
+          <a class="pn__a" href={pnUrl(older)}><span class="pn__dir">{older.toc ? '← 연재 목차' : '← 이전 글'}</span><span class="pn__title">{pnTitle(older)}</span></a>
         ) : <span />}
         {newer && (
-          <a class="pn__a pn__a--next" href={`/${key}/${newer.id}/`}><span class="pn__dir">다음 글 →</span><span class="pn__title">{newer.data.title}</span></a>
+          <a class="pn__a pn__a--next" href={pnUrl(newer)}><span class="pn__dir">{newer.toc ? '연재 목차 →' : '다음 글 →'}</span><span class="pn__title">{pnTitle(newer)}</span></a>
         )}
       </nav>
     )}
@@ -117,6 +162,12 @@ const hasBody = Boolean(entry.body && entry.body.trim());
   .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
   .meta .chip { font-size: 13px; padding: 5px 12px; }
   .meta .date { font-size: 13px; }
+  .series { margin: 0 0 -4px; display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; align-self: flex-start; padding: 6px 8px 6px 14px; border-radius: 50px; background: var(--card); box-shadow: var(--shadow); font-size: 14px; color: var(--muted); }
+  .series__name { font-weight: 700; color: var(--brand); }
+  .series__no { font-size: 13px; }
+  .series__no strong { font-size: 15px; color: var(--ink); }
+  .series__toc { display: inline-flex; align-items: center; min-height: 32px; padding: 4px 12px; border-radius: 50px; background: var(--mint); color: var(--brand); font-weight: 600; font-size: 13px; text-decoration: none; transition: all 0.2s ease; }
+  .series__toc:hover { background: var(--brand); color: #fff; }
   h1 { margin: 0; font-size: clamp(30px, 4.4vw, 48px); line-height: 1.25; letter-spacing: -0.035em; font-weight: 800; }
   .tags { list-style: none; margin: -4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
   .tag { font-size: 13px; font-weight: 600; padding: 4px 11px; border-radius: 999px; background: var(--mint); color: var(--felt); }

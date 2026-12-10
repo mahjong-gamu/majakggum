@@ -17,6 +17,7 @@
 - 글 형식(머리말 항목)은 `src/content.config.ts` 가 기준입니다. 새 글은 `templates/패보복기.md`, `templates/일반글.md` 를 복사해 씁니다.
 - 마작 뉴스 글은 cardnews-bot 자동화가 월·수·금에 올립니다(게시 시각은 cardnews-bot `schedule.json`, 커밋 작성자 `mahjong-gamu`). 이 저장소에서 뉴스 글을 따로 만들지 않습니다.
 - 토요일 공부 시리즈(10:00)는 `src/content/study/` 의 글을 카드뉴스로 줄이거나, 새 주제면 공부 글도 함께 올립니다. 그래서 공부 글을 새로 쓸 때는 `draft: true` 나 `publishAt` 으로 시작하고, 같은 주제가 이미 있는지 `src/content/study/` 를 먼저 봅니다.
+- 공부 글 연재는 머리말 `series`(연재 이름)·`seriesOrder`(순서)로 묶습니다. 연재 글의 이전/다음 글은 연재 순서(첫 편 이전·마지막 편 다음은 목차), 목차는 `/study/<series>/`(원고 `src/content/series/<series>.md`, 게시판 목록·메인·RSS에는 안 나옴). 지금 연재: `riichi-101`(리치 마작 입문 20편, 설명서 PDF `public/downloads/`).
 - 예약 게시: `publishAt: "…+09:00"` → `.github/workflows/scheduled-publish.yml` 이 15분마다 공개.
 - 글의 `date` 는 게시 날짜(정렬 기준), 복기 글의 대국 날짜는 `played`. 예약 게시하면 스크립트가 `date` 를 공개된 날로 바꿈.
 - 용어 사전: `src/data/glossary.yaml`(묶음 1~4 + 고쿠잔 + 협회 규정·룰, 240개) + `glossary-pending.yaml`. `GLOSSARY_PUBLIC`(src/lib/glossary.ts)이 꺼져 있으면 운영 사이트에 안 나옴(2026-11-14 켜서 공개함. `npm run dev` 에서는 항상 보임). 2026-11-15부터 이 파일이 용어 표기의 원본(아래 「용어 표기」).
