@@ -1,12 +1,22 @@
 {
-  "updatedAt": "2026-12-07",
+  "updatedAt": "2026-12-14",
   "model": "제니스 1.0",
   "games": [
-    {"no":501,"date":"2026-12-03","grade":"A","points":76,"match":67.86,"bad":3.57},
-    {"no":502,"date":"2026-12-03","grade":"B","points":70,"match":66.67,"bad":3.03},
-    {"no":503,"date":"2026-12-03","grade":"S-","points":85,"match":78.36,"bad":1.49},
-    {"no":504,"date":"2026-12-04","grade":"S-","points":84,"match":79.1,"bad":3.28},
-    {"no":505,"date":"2026-12-04","grade":"A","points":74,"match":73.39,"bad":4.59},
-    {"no":506,"date":"2026-12-05","grade":"B","points":66,"match":66.67,"bad":4.85}
+    {"no":501,"date":"2026-12-03","grade":"A","points":76,"match":67.86,"bad":15},
+    {"no":502,"date":"2026-12-03","grade":"B","points":70,"match":66.67,"bad":15.2},
+    {"no":503,"date":"2026-12-03","grade":"S-","points":85,"match":78.36,"bad":9},
+    {"no":504,"date":"2026-12-04","grade":"S-","points":84,"match":79.1,"bad":9},
+    {"no":505,"date":"2026-12-04","grade":"A","points":74,"match":73.39,"bad":13.8},
+    {"no":506,"date":"2026-12-05","grade":"B","points":66,"match":66.67,"bad":18.8},
+    {"no":507,"date":"2026-12-07","grade":"S-","points":84,"match":78.74,"bad":10.9},
+    {"no":508,"date":"2026-12-07","grade":"A","points":75,"match":73.25,"bad":14},
+    {"no":509,"date":"2026-12-07","grade":"B","points":64,"match":65.67,"bad":19.4},
+    {"no":510,"date":"2026-12-07","grade":"S-","points":84,"match":74.04,"bad":8.9},
+    {"no":511,"date":"2026-12-09","grade":"S-","points":84,"match":71.7,"bad":7.6},
+    {"no":512,"date":"2026-12-09","grade":"A","points":79,"match":69.7,"bad":12.4},
+    {"no":513,"date":"2026-12-10","grade":"S-","points":84,"match":76,"bad":8.3},
+    {"no":514,"date":"2026-12-11","grade":"A","points":71,"match":69,"bad":15.2},
+    {"no":515,"date":"2026-12-11","grade":"B","points":68,"match":67.2,"bad":15.3},
+    {"no":516,"date":"2026-12-11","grade":"A","points":72,"match":70.1,"bad":15}
   ]
 }
