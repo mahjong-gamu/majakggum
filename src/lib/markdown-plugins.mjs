@@ -7,6 +7,30 @@ import remarkGfm from 'remark-gfm';
 import remarkCjkFriendly from 'remark-cjk-friendly';
 import rehypeTiles from './rehype-tiles.mjs';
 
+// remarkReviewBreaks: 복기 글(src/content/reviews/)만 Enter 한 번 = 줄 바꿈(<br>). 다른 글·용어 사전은 그대로(빈 줄이 있어야 문단).
+function remarkReviewBreaks() {
+  return (tree, file) => {
+    if (!/[\\/]src[\\/]content[\\/]reviews[\\/]/.test(String(file?.path ?? ''))) return;
+    const walk = (node) => {
+      if (!node.children) return;
+      const out = [];
+      for (const c of node.children) {
+        if (c.type === 'text' && c.value.includes('\n')) {
+          c.value.split('\n').forEach((part, i) => {
+            if (i > 0) out.push({ type: 'break' });
+            if (part) out.push({ type: 'text', value: part });
+          });
+        } else {
+          walk(c);
+          out.push(c);
+        }
+      }
+      node.children = out;
+    };
+    walk(tree);
+  };
+}
+
 export const gfm = false;
-export const remarkPlugins = [[remarkGfm, { singleTilde: false }], remarkCjkFriendly];
+export const remarkPlugins = [[remarkGfm, { singleTilde: false }], remarkCjkFriendly, remarkReviewBreaks];
 export const rehypePlugins = [rehypeTiles];
